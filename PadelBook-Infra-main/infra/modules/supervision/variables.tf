@@ -16,3 +16,8 @@ variable "nat_asg_name" {
 variable "db_identifier" {
   type = string
 }
+variable "budget_alarm_usd" {
+  description = "Seuil de l'alarme CloudWatch de cout estime (USD)."
+  type        = number
+  default     = 25
+}

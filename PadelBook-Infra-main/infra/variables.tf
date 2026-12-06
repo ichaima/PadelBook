@@ -56,3 +56,9 @@ variable "db_multi_az" {
   type        = bool
   default     = true
 }
+
+variable "budget_alarm_usd" {
+  description = "Seuil de l'alarme CloudWatch de budget estime en USD."
+  type        = number
+  default     = 25
+}

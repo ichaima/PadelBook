@@ -64,3 +64,12 @@ echo "== 4. Base RDS Multi-AZ Standby & connexion depuis App"
 echo
 echo "== 5. Bastion public (SSH Agent Forwarding) =="
 echo "  Bastion IP : $BASTION | Commande : bash scripts/ssh-bastion.sh"
+
+echo
+echo "== 6. Audit de conformite Python (Boto3) =="
+PY="$(command -v python3 || command -v python || true)"
+if [ -n "$PY" ] && "$PY" -c "import boto3" 2>/dev/null; then
+  "$PY" ../scripts/padelbook_ops.py audit || true
+else
+  echo "  (Optionnel) Installez boto3 pour l'audit auto : pip install -r scripts/requirements.txt"
+fi

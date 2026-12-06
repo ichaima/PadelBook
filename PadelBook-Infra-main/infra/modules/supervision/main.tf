@@ -117,3 +117,18 @@ resource "aws_cloudwatch_metric_alarm" "nat_cpu_eleve" {
   comparison_operator = "GreaterThanThreshold"
   treat_missing_data  = "notBreaching"
 }
+
+# --- Alarme 5 : Alarme de budget / cout estime AWS (CloudWatch Billing en us-east-1) ---
+resource "aws_cloudwatch_metric_alarm" "budget_estime" {
+  alarm_name          = "padelbook-budget-estime"
+  alarm_description   = "Depassement du seuil de cout estime (${var.budget_alarm_usd} USD)."
+  namespace           = "AWS/Billing"
+  metric_name         = "EstimatedCharges"
+  dimensions          = { Currency = "USD" }
+  statistic           = "Maximum"
+  period              = 21600
+  evaluation_periods  = 1
+  threshold           = var.budget_alarm_usd
+  comparison_operator = "GreaterThanThreshold"
+  treat_missing_data  = "notBreaching"
+}

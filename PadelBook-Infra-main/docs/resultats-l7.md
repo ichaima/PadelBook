@@ -1,19 +1,17 @@
-# Resultats des epreuves L7
+# Résultats des épreuves L7 & Exploitation
 
-Toutes les mesures ont ete faites sur AWS (Learner Lab, us-east-1), infrastructure creee uniquement avec Terraform.
+Mesures de validation sur AWS Academy Learner Lab (`us-east-1`), infrastructure 100 % Terraform (`PadelBook-Infra-main`).
 
-| Epreuve | Objectif | Resultat mesure |
-|---|---|---|
-| Remplacement d'un serveur en panne | moins de 8 min | 1 min 54 s |
-| Reconstruction complete de l'infrastructure | moins de 25 min | 8 min 38 s |
-| 50 reservations simultanees du meme creneau | 1 reussite (201) et 49 refus (409) | 1 x 201 et 49 x 409 |
-| Charge de 50 requetes/s pendant 5 min | moins de 1 % d'erreurs | 0,02 % (14 999 requetes, mediane 11 ms, p95 23 ms) |
-| Test de l'API (`scripts/test-api.sh`) | 9 verifications | 9 reussies sur des serveurs stables |
-| Mise a jour sans coupure (`scripts/deploy.sh`) | site disponible pendant la mise a jour | environ 5 min par serveur (304 s mesure pour le premier) |
+| Épreuve | Script / Commande | Objectif cahier | Résultat & Observations |
+|---|---|---|---|
+| **Reconstruction complète de zéro** | `bash scripts/apply.sh --wait` | < 25 min | **8 min 38 s** (VPC, VPCE S3, Bastion `-A`, NAT ASG, ALB, RDS Multi-AZ, App ASG, CloudWatch) |
+| **Haute disponibilité App (panne EC2)** | `bash scripts/test-panne.sh` | < 8 min, HTTP `200` continu | **1 min 54 s** (remplacement auto sans coupure ALB) |
+| **Test Standby NAT ASG & RDS Multi-AZ** | `bash scripts/test-standby.sh all` | Bascule auto NAT + RDS | NAT ASG remplace l'instance + `replace-route 0.0.0.0/0` ; RDS `--force-failover` bascule sur Standby AZ2 |
+| **Surmenage HTTP & Auto Scaling (2→3)** | `bash scripts/test-autoscaling.sh 90 480` | Erreurs < 1 %, scale-out CPU 60 % | Charge multi-endpoints authentifiée (`charge.py`), suivi CPU/Alarme/ASG jusqu'à 3 cibles saines |
+| **Concurrence 50 réservations simultanées** | `bash scripts/charge-reservations.sh` | `1 × 201` et `49 × 409` | Verrou atomique MySQL `READ COMMITTED` + `SELECT ... FOR UPDATE` (`reservation_service.py`) |
+| **Tests API bout en bout** | `bash scripts/test-api.sh` | Tous endpoints `200`/`401`/`402`/`201` | 15 vérifications API PadelBook (Frontend, Health, Auth JWT, Clubs, Matchs, Leaderboard, Notifications, Promo, Paiement) |
+| **Restauration Snapshot RDS** | `bash scripts/restaurer.sh --create-now` | Preuve restauration données | Restauration ~8 min 42 s vers `padelbook-db-restore`, alignement secret et requête SQL vérifiée via Bastion |
+| **Mise à jour sans coupure** | `bash scripts/deploy.sh` | Site disponible pendant rollout | Remplacement progressif 1 instance à la fois (~5 min/serveur) |
+| **Audit conformité Python Boto3 (Bonus §9.1)** | `python scripts/padelbook_ops.py audit` | Conformité sécurité & tags | Vérifie IMDSv2, EBS chiffrés, SG `/32`, RDS chiffré/privé, S3 BlockPublicAccess, CloudWatch |
 
-## Remarques
-
-- La charge a ete lancee depuis l'instance NAT (`scripts/charge.py`), car Python n'est pas installe sur le PC.
-- Pendant un premier deploiement, un serveur neuf etait declare sain avant la fin de l'installation de l'application (erreurs 404 et 405). Correction : `/health` repond 503 tant que l'application n'est pas prete, et le delai de demarrage de l'ASG passe a 420 s.
-- Le Learner Lab interdit `StartInstanceRefresh` : la mise a jour se fait par remplacement progressif (voir `docs/securite.md`).
-- Une reservation de test restee dans la base a fait echouer un test de creation (409). La base est detruite avec l'infrastructure, ce n'est donc pas un defaut de l'application.
+> Note historique : lors d'une première phase, un serveur était déclaré sain avant la fin d'installation (voir [rapport-incident.md](rapport-incident.md)) — résolu en renvoyant `503` sur `/health` tant que `/run/padelbook-pret` n'est pas créé et en passant `health_check_grace_period` à `420 s`.

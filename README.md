@@ -50,7 +50,9 @@ Internet
 ```
 
 - **Sécurité SSH zéro-copie** : seul le Bastion accepte le SSH (IP `/32` auto-détectée), avec **SSH Agent Forwarding (`ssh -A`)** sans jamais copier la clé `.pem` sur un serveur distant.
-- **Supervision CloudWatch** : tableau de bord `padelbook`, 4 alarmes (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`), journaux `/padelbook/nginx` et `/padelbook/api`.
+- **Supervision & Budget CloudWatch** : tableau de bord `padelbook`, **5 alarmes** (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`, `budget-estime`), journaux `/padelbook/nginx` et `/padelbook/api`.
+- **Automatisation Python Boto3 (Bonus §9.1)** : [padelbook_ops.py](PadelBook-Infra-main/scripts/padelbook_ops.py) (`audit` de conformité sécurité/tags, `cost-report`, `cleanup-idle`), intégré dans `verifier.sh`.
+- **Dossier complet L1–L7 & Runbook §8.1** : [fiche-l1.md](PadelBook-Infra-main/docs/fiche-l1.md), [dossier-architecture.md](PadelBook-Infra-main/docs/dossier-architecture.md), [securite.md](PadelBook-Infra-main/docs/securite.md), [rapport-couts.md](PadelBook-Infra-main/docs/rapport-couts.md), [runbook-depannage.md](PadelBook-Infra-main/docs/runbook-depannage.md), [resultats-l7.md](PadelBook-Infra-main/docs/resultats-l7.md).
 
 ---
 
@@ -112,10 +114,15 @@ bash scripts/charge-reservations.sh
 # 6. Tester la sauvegarde & restauration snapshot RDS
 bash scripts/restaurer.sh --create-now
 
-# 7. Mettre à jour l'application sans coupure (rolling zero-downtime)
+# 7. Audit de conformité & rapport coût Boto3 (Bonus)
+pip install -r scripts/requirements.txt
+python scripts/padelbook_ops.py audit
+python scripts/padelbook_ops.py cost-report
+
+# 8. Mettre à jour l'application sans coupure (rolling zero-downtime)
 bash scripts/deploy.sh
 
-# 8. Fin de séance obligatoire : snapshot RDS + destruction complète (0 $/h)
+# 9. Fin de séance obligatoire : snapshot RDS + destruction complète (0 $/h)
 bash scripts/destroy.sh
 bash scripts/budget-status.sh
 ```

@@ -24,8 +24,19 @@ Internet
 
 - **Sécurité SSH zéro-copie** : seul le **Bastion public** accepte le SSH (limité à votre IP `/32` auto-détectée), avec **SSH Agent Forwarding (`ssh -A`)** pour rebondir vers les instances privées App et NAT sans jamais copier la clé `.pem`.
 - **Haute disponibilité réseau & données** : **ASG NAT** avec auto-réparation (`modify-instance-attribute --no-source-dest-check` + `replace-route` dynamique au boot), **ASG App** sur 2 AZ (TargetTracking CPU 60%), et **RDS Multi-AZ Standby**.
-- **Supervision** : tableau de bord CloudWatch `padelbook`, 4 alarmes (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`), logs Nginx (`/padelbook/nginx`) et API (`/padelbook/api`).
+- **Supervision & Budget** : tableau de bord CloudWatch `padelbook`, **5 alarmes** (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`, `budget-estime`), logs Nginx (`/padelbook/nginx`) et API (`/padelbook/api`).
 - **Stockage S3** : `padelbook-app-<compte>` (archives versionnées `releases/` + secrets `secrets/db.env`) et `padelbook-tfstate-<compte>` (état Terraform distant).
+- **Bonus Boto3 (§9.1)** : script Python [scripts/padelbook_ops.py](scripts/padelbook_ops.py) (`audit`, `cost-report`, `cleanup-idle`) intégré à `scripts/verifier.sh`.
+
+## Documentation Livrables (L1 → L7 & §8.1)
+
+| Livrable | Document |
+|---|---|
+| **L1 — Cadrage, acteurs, NFR, services §4** | [docs/fiche-l1.md](docs/fiche-l1.md) |
+| **L2 / L3 — Architecture & état Terraform S3** | [docs/dossier-architecture.md](docs/dossier-architecture.md) |
+| **L2 / L6 — Coûts, calculateur & journal** | [docs/rapport-couts.md](docs/rapport-couts.md) · [docs/journal-couts.md](docs/journal-couts.md) |
+| **L6 — Sécurité & durcissement** | [docs/securite.md](docs/securite.md) |
+| **L7 / §8.1 — Dépannage, incidents & résultats** | [docs/runbook-depannage.md](docs/runbook-depannage.md) · [docs/rapport-incident.md](docs/rapport-incident.md) · [docs/resultats-l7.md](docs/resultats-l7.md) |
 
 ## Cycle de vie & scripts de démonstration (AWS Academy Learner Lab — Budget 50 $)
 
@@ -42,6 +53,7 @@ Collez vos identifiants Learner Lab dans `~/.aws/credentials`, puis lancez depui
 | **Test de surmenage HTTP & Scale-Out ASG (2 → 3)** | `bash scripts/test-autoscaling.sh 90 480` |
 | **Mettre à jour l'app (rolling zero-downtime)** | `bash scripts/deploy.sh` |
 | **Vérifier l'état des ressources & coût/h** | `bash scripts/budget-status.sh` |
+| **Audit conformité & rapport coût Boto3 (Bonus §9.1)** | `python scripts/padelbook_ops.py audit` / `cost-report` / `cleanup-idle` |
 | **Tester l'API complète via l'ALB** | `bash scripts/test-api.sh` |
 | **Test concurrence (50 réservations simultanées)** | `bash scripts/charge-reservations.sh` |
 | **Détruire toute l'infra (obligatoire fin de séance)** | `bash scripts/destroy.sh` |
