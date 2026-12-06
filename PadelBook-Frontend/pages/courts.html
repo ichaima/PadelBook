@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Terrains — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4"><link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4"><link rel="stylesheet" href="../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../css/responsive.css?v=4">
+</head>
+<body data-page="courts" data-area="player">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar"></header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">CLUBS PARTENAIRES</span><h1>Les terrains <em>disponibles.</em></h1><p class="muted">Explorez les clubs, filtrez par zone ou surface, et réservez en ligne.</p></div>
+        <span class="results-count">Chargement…</span>
+      </section>
+      <section class="filter-shell">
+        <div class="filter-bar">
+          <label class="search-field"><span data-icon="search"></span> <input id="court-search" type="search" placeholder="Rechercher un club, une ville, un équipement..."></label>
+          <select id="court-location"><option value="">Toutes les zones</option></select>
+          <select id="court-surface"><option value="">Toutes surfaces</option><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option></select>
+          <select id="court-sort">
+            <option value="recommended">Recommandés</option>
+            <option value="rating">Meilleures notes</option>
+            <option value="price">Prix croissant</option>
+            <option value="price_desc">Prix décroissant</option>
+            <option value="courts">Plus de terrains</option>
+          </select>
+          <button class="btn btn-outline" id="clear-filters" type="button">Réinitialiser</button>
+        </div>
+        <div class="filter-chips" id="court-quick-chips">
+          <button type="button" class="filter-chip active" data-qfilter="all">Tous les clubs</button>
+          <button type="button" class="filter-chip" data-sfilter="indoor">Indoor</button>
+          <button type="button" class="filter-chip" data-sfilter="outdoor">Outdoor</button>
+          <button type="button" class="filter-chip" data-qfilter="budget">Bon prix (≤ 38 TND)</button>
+          <button type="button" class="filter-chip" data-qfilter="top">Mieux notés (4★+)</button>
+          <button type="button" class="filter-chip" data-qfilter="fav">Mes favoris</button>
+        </div>
+      </section>
+      <div class="court-grid" id="court-grid"><p class="muted">Chargement des clubs…</p></div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../js/config/api.config.js?v=4"></script>
+<script src="../js/services/api.js?v=4"></script>
+<script src="../js/services/auth.service.js?v=4"></script>
+<script src="../js/services/user.service.js?v=4"></script>
+<script src="../js/services/court.service.js?v=4"></script>
+<script src="../js/services/reservation.service.js?v=4"></script>
+<script src="../js/services/match.service.js?v=4"></script>
+<script src="../js/services/payment.service.js?v=4"></script>
+<script src="../js/components/icons.js?v=4"></script>
+<script src="../js/components/sidebar.js?v=4"></script>
+<script src="../js/pages/app.js?v=4"></script>
+<script src="../js/pages/courts-list.js?v=4"></script>
+</body>
+</html>

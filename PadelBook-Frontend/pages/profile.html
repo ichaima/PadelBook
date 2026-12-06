@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Mon profil — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4"><link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4"><link rel="stylesheet" href="../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../css/responsive.css?v=4">
+</head>
+<body data-page="profile" data-area="player">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="mobile-menu-toggle" id="sidebar-toggle" aria-label="Menu"></button>
+      <div class="topbar-breadcrumb">Mon profil</div>
+      <div class="topbar-actions">
+        <button class="icon-btn notification-btn" aria-label="Notifications"></button>
+        <a class="topbar-user" href="profile.html"><span class="user-avatar">--</span><span><strong>Chargement…</strong><small>Joueur</small></span></a>
+      </div>
+    </header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">VOTRE ESPACE PERSONNEL</span><h1>Mon <em>profil.</em></h1><p class="muted">Gérez vos informations, votre niveau et consultez votre rating accumulé.</p></div>
+        <button class="btn btn-primary" id="save-profile" type="button">Enregistrer les modifications</button>
+      </section>
+      <div class="profile-layout">
+        <section class="panel profile-card">
+          <div class="profile-cover"></div>
+          <div class="profile-avatar">--</div>
+          <h2>Chargement…</h2>
+          <p class="muted"></p>
+          <span class="level-tag">JOUEUR</span>
+          <div id="profile-rating-pill" style="margin-top:10px"></div>
+          <div class="profile-stats">
+            <div><strong>--</strong><small>Matchs</small></div>
+            <div><strong>--</strong><small>Sur le court</small></div>
+            <div><strong>--</strong><small>Rating ★</small></div>
+          </div>
+        </section>
+        <div class="form-stack" style="gap:20px">
+          <section class="panel">
+            <span class="eyebrow">INFORMATIONS PERSONNELLES</span>
+            <h2>Vos informations</h2>
+            <form id="profile-form" class="form-stack mt-24">
+              <div class="form-row">
+                <label>Prénom<input name="first_name" required></label>
+                <label>Nom<input name="last_name" required></label>
+              </div>
+              <label>Adresse e-mail<input type="email" name="email" required></label>
+              <label>Téléphone<input type="tel" name="phone" placeholder="+216 XX XXX XXX"></label>
+              <label>Ville<input name="city" placeholder="Tunis"></label>
+              <label>Bio<textarea rows="3" name="bio" placeholder="Parlez un peu de votre style de jeu..."></textarea></label>
+              <label>Niveau de jeu<select name="skill_level">
+                <option value="beginner">Débutant</option>
+                <option value="intermediate">Intermédiaire</option>
+                <option value="advanced">Avancé</option>
+              </select></label>
+            </form>
+          </section>
+          <section class="panel" id="profile-reviews-panel">
+            <span class="eyebrow">RÉPUTATION &amp; PROGRESSION</span>
+            <h2>Évaluations &amp; impressions reçues</h2>
+            <p class="muted" style="font-size:.82rem;margin-bottom:14px">Votre rating est recalculé automatiquement à chaque évaluation reçue après un match.</p>
+            <div id="profile-reviews-list"><p class="muted">Chargement…</p></div>
+          </section>
+          <section class="panel">
+            <span class="eyebrow">SÉCURITÉ</span>
+            <h2>Changer le mot de passe</h2>
+            <form id="password-form" class="form-stack mt-24">
+              <label>Mot de passe actuel<input type="password" name="current_password" required></label>
+              <div class="form-row">
+                <label>Nouveau mot de passe<input type="password" name="new_password" minlength="8" required placeholder="8 caractères minimum"></label>
+                <label>Confirmer<input type="password" name="confirm_password" minlength="8" required placeholder="Répéter le mot de passe"></label>
+              </div>
+              <button class="btn btn-outline" type="submit">Mettre à jour le mot de passe</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../js/config/api.config.js?v=4"></script>
+<script src="../js/services/api.js?v=4"></script>
+<script src="../js/services/auth.service.js?v=4"></script>
+<script src="../js/services/user.service.js?v=4"></script>
+<script src="../js/services/court.service.js?v=4"></script>
+<script src="../js/services/reservation.service.js?v=4"></script>
+<script src="../js/services/match.service.js?v=4"></script>
+<script src="../js/services/payment.service.js?v=4"></script>
+<script src="../js/components/icons.js?v=4"></script>
+<script src="../js/components/sidebar.js?v=4"></script>
+<script src="../js/pages/app.js?v=4"></script>
+<script src="../js/pages/profile.js?v=4"></script>
+</body>
+</html>

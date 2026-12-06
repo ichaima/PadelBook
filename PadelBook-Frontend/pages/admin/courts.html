@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Terrains &amp; Créneaux — PadelBook Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/variables.css?v=4"><link rel="stylesheet" href="../../css/main.css?v=4">
+  <link rel="stylesheet" href="../../css/components.css?v=4"><link rel="stylesheet" href="../../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../../css/responsive.css?v=4">
+</head>
+<body data-page="courts" data-area="admin">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="mobile-menu-toggle" id="sidebar-toggle" aria-label="Menu"></button>
+      <div class="topbar-breadcrumb">Espace administrateur <span>/</span> Terrains &amp; Créneaux</div>
+      <div class="topbar-actions">
+        <button class="icon-btn notification-btn" aria-label="Notifications"></button>
+        <a class="topbar-user" href="../profile.html"><span class="user-avatar">--</span><span><strong>Chargement…</strong><small>Administrateur</small></span></a>
+      </div>
+    </header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">GESTION DES INFRASTRUCTURES</span><h1>Terrains &amp; <em>créneaux.</em></h1><p class="muted">Ajoutez, modifiez ou mettez en maintenance vos clubs et courts.</p></div>
+        <button class="btn btn-primary" data-open-modal="add-court"><span data-icon="plus"></span> Ajouter un terrain</button>
+      </section>
+      <section class="stats-grid compact-stats">
+        <article class="stat-card"><span class="stat-label">Terrains enregistrés</span><strong>--</strong></article>
+        <article class="stat-card"><span class="stat-label">Actifs</span><strong>--</strong></article>
+        <article class="stat-card"><span class="stat-label">En maintenance</span><strong>--</strong></article>
+      </section>
+      <section class="panel table-panel">
+        <div class="filter-bar inline-filter">
+          <label class="search-field"><span data-icon="search"></span> <input placeholder="Rechercher un terrain ou club..." id="admin-search"></label>
+          <select id="filter-status"><option value="">Tous les statuts</option><option value="active">Actif</option><option value="maintenance">Maintenance</option></select>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>CLUB / TERRAIN</th><th>EMPLACEMENT</th><th>PRIX / HEURE</th><th>CLUB ID</th><th>STATUT</th><th>ACTION</th></tr></thead>
+            <tbody id="courts-tbody"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+      <div class="modal-backdrop" id="add-court">
+        <div class="modal">
+          <div class="modal-head"><div><span class="eyebrow">NOUVEAU COURT</span><h2>Ajouter un terrain</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form class="form-stack" id="add-court-form">
+            <label>Nom du club<input name="club_name" required placeholder="Ex. Padel Arena Tunis"></label>
+            <label>Nom du court (optionnel)<input name="name" placeholder="Ex. Court 05"></label>
+            <label>Emplacement<input name="location" required placeholder="Ex. Tunis"></label>
+            <label>Prix par heure (TND)<input type="number" name="price_per_hour" min="1" step="0.5" required></label>
+            <label>Surface<select name="surface"><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option></select></label>
+            <button class="btn btn-primary btn-full" type="submit">Enregistrer</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="edit-court">
+        <div class="modal">
+          <div class="modal-head"><div><span class="eyebrow">MODIFICATION</span><h2>Modifier le terrain</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form class="form-stack" id="edit-court-form">
+            <input type="hidden" id="edit-court-id">
+            <label>Nom du court<input id="edit-court-name" required></label>
+            <label>Prix par heure (TND)<input type="number" id="edit-court-price" min="1" step="0.5" required></label>
+            <div class="form-row">
+              <label>Surface<select id="edit-court-surface"><option value="indoor">Indoor</option><option value="outdoor">Outdoor</option></select></label>
+              <label>Statut<select id="edit-court-status"><option value="active">Actif</option><option value="maintenance">Maintenance</option></select></label>
+            </div>
+            <button class="btn btn-primary btn-full" type="submit">Enregistrer les modifications</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../../js/config/api.config.js?v=4"></script>
+<script src="../../js/services/api.js?v=4"></script>
+<script src="../../js/services/auth.service.js?v=4"></script>
+<script src="../../js/services/admin.service.js?v=4"></script>
+<script src="../../js/components/icons.js?v=4"></script>
+<script src="../../js/components/sidebar.js?v=4"></script>
+<script src="../../js/pages/app.js?v=4"></script>
+<script src="../../js/pages/admin-courts.js?v=4"></script>
+</body>
+</html>

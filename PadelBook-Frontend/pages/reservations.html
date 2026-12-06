@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Mes réservations — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4"><link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4"><link rel="stylesheet" href="../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../css/responsive.css?v=4">
+</head>
+<body data-page="reservations" data-area="player">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar"></header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">VOTRE ACTIVITÉ</span><h1>Mes <em>réservations.</em></h1><p class="muted">Consultez vos reçus de paiement en ligne, ouvrez un créneau en match ou annulez avec remboursement auto.</p></div>
+        <a class="btn btn-primary" href="courts.html"><span data-icon="plus"></span> Nouvelle réservation</a>
+      </section>
+      <div class="tabs" data-tabs>
+        <button class="active" data-tab="all">Toutes <span>0</span></button>
+        <button data-tab="upcoming">À venir <span>0</span></button>
+        <button data-tab="past">Passées <span>0</span></button>
+        <button data-tab="cancelled">Annulées <span>0</span></button>
+      </div>
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>CLUB / TERRAIN</th><th>DATE &amp; HEURE</th><th>DURÉE</th><th>MONTANT</th><th>STATUT</th><th>ACTIONS</th></tr></thead>
+            <tbody id="reservation-rows"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <div class="modal-backdrop" id="open-match-from-res-modal">
+        <div class="modal" style="max-width:430px">
+          <div class="modal-head"><div><span class="eyebrow">OUVRIR À LA COMMUNAUTÉ</span><h2>Proposer ce créneau en match</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form id="open-match-res-form" class="form-stack">
+            <input type="hidden" id="res-match-id">
+            <p class="muted" id="res-match-summary" style="font-size:.82rem"></p>
+            <label>Nom du match<input name="name" id="res-match-name" required placeholder="Ex. Double du jeudi soir"></label>
+            <label>Niveau souhaité<select name="skill_level" id="res-match-level">
+              <option value="all">Tous niveaux</option>
+              <option value="beginner">Débutant</option>
+              <option value="intermediate">Intermédiaire</option>
+              <option value="advanced">Avancé</option>
+            </select></label>
+            <label>Note aux joueurs (optionnel)<textarea name="description" id="res-match-desc" rows="2" maxlength="300" placeholder="Précisez l'ambiance ou le niveau souhaité..."></textarea></label>
+            <button class="btn btn-primary btn-full" type="submit">Publier le match</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../js/config/api.config.js?v=4"></script>
+<script src="../js/services/api.js?v=4"></script>
+<script src="../js/services/auth.service.js?v=4"></script>
+<script src="../js/services/user.service.js?v=4"></script>
+<script src="../js/services/court.service.js?v=4"></script>
+<script src="../js/services/reservation.service.js?v=4"></script>
+<script src="../js/services/match.service.js?v=4"></script>
+<script src="../js/services/payment.service.js?v=4"></script>
+<script src="../js/components/icons.js?v=4"></script>
+<script src="../js/components/sidebar.js?v=4"></script>
+<script src="../js/pages/app.js?v=4"></script>
+<script src="../js/pages/my-reservations.js?v=4"></script>
+</body>
+</html>

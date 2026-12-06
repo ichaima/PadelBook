@@ -1,0 +1,7 @@
+/* Dashboard & Admin Pastel Refinements */
+.page-content > .panel:last-child { margin-bottom: 0; }
+.admin-grid { grid-template-columns: minmax(0, 1.55fr) minmax(270px, .85fr); }
+.admin-grid .panel { min-height: 290px; }
+.compact-stats { margin-top: 4px; }
+.searchable-rows tr { transition: background .15s; }
+.searchable-rows tr:hover { background: var(--bg); }

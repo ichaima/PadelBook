@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Réservations — PadelBook Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/variables.css?v=4"><link rel="stylesheet" href="../../css/main.css?v=4">
+  <link rel="stylesheet" href="../../css/components.css?v=4"><link rel="stylesheet" href="../../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../../css/responsive.css?v=4">
+</head>
+<body data-page="reservations" data-area="admin">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="mobile-menu-toggle" id="sidebar-toggle" aria-label="Menu"></button>
+      <div class="topbar-breadcrumb">Espace administrateur <span>/</span> Réservations</div>
+      <div class="topbar-actions">
+        <button class="icon-btn notification-btn" aria-label="Notifications"></button>
+        <a class="topbar-user" href="../profile.html"><span class="user-avatar">--</span><span><strong>Chargement…</strong><small>Administrateur</small></span></a>
+      </div>
+    </header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">SUIVI DES ACTIVITÉS</span><h1>Les <em>réservations.</em></h1><p class="muted">Consultez et gérez toutes les réservations payées en ligne.</p></div>
+        <button class="btn btn-outline" id="export-reservations" type="button">Exporter CSV ↓</button>
+      </section>
+      <section class="stats-grid compact-stats">
+        <article class="stat-card"><span class="stat-label">Total ce mois</span><strong>--</strong></article>
+        <article class="stat-card"><span class="stat-label">Confirmées</span><strong>--</strong></article>
+        <article class="stat-card"><span class="stat-label">Paiements en attente</span><strong>--</strong></article>
+        <article class="stat-card"><span class="stat-label">Annulées</span><strong>--</strong></article>
+      </section>
+      <section class="panel table-panel">
+        <div class="filter-bar inline-filter">
+          <label class="search-field"><span data-icon="search"></span> <input id="admin-search" placeholder="Client, e-mail..."></label>
+          <select id="filter-status"><option value="">Tous les statuts</option><option value="confirmed">Confirmée</option><option value="cancelled">Annulée</option></select>
+          <input type="date" id="filter-date" aria-label="Filtrer par date">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>RÉFÉRENCE</th><th>CLIENT</th><th>TERRAIN</th><th>DATE</th><th>MONTANT</th><th>STATUT</th><th>ACTION</th></tr></thead>
+            <tbody id="reservations-tbody"><tr><td colspan="7" class="muted">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+        <div id="reservations-pager" style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:.86rem"></div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../../js/config/api.config.js?v=4"></script>
+<script src="../../js/services/api.js?v=4"></script>
+<script src="../../js/services/auth.service.js?v=4"></script>
+<script src="../../js/services/admin.service.js?v=4"></script>
+<script src="../../js/components/icons.js?v=4"></script>
+<script src="../../js/components/sidebar.js?v=4"></script>
+<script src="../../js/pages/app.js?v=4"></script>
+<script src="../../js/pages/admin-reservations.js?v=4"></script>
+</body>
+</html>

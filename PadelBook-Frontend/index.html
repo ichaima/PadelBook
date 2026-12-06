@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <meta name="description" content="PadelBook — Réservez votre terrain en ligne, organisez vos matchs et suivez votre rating joueur.">
+  <title>PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/variables.css?v=5">
+  <link rel="stylesheet" href="css/main.css?v=5">
+  <link rel="stylesheet" href="css/components.css?v=5">
+  <link rel="stylesheet" href="css/responsive.css?v=5">
+</head>
+<body class="landing-page">
+  <header class="public-nav">
+    <a class="brand" href="index.html">
+      <span class="brand-mark"></span>
+      <span class="brand-word">padel<span class="brand-accent">book</span></span>
+    </a>
+    <nav>
+      <a href="#how">Comment ça marche</a>
+      <a href="pages/login.html">Espace membre</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn btn-outline" href="pages/login.html">Se connecter</a>
+      <a class="btn btn-primary" href="pages/register.html">Créer un compte →</a>
+    </div>
+    <button class="mobile-menu-toggle" aria-label="Ouvrir le menu" data-icon="menu"></button>
+  </header>
+
+  <main>
+    <section class="hero-section pb-bg-stage">
+      <div class="pb-court-blueprint" aria-hidden="true"></div>
+      <svg class="hero-padel-art" viewBox="0 0 1200 620" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="court-stroke" x1="0" y1="0" x2="1200" y2="620" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0F766E" stop-opacity="0.32"/>
+            <stop offset="55%" stop-color="#14B8A6" stop-opacity="0.18"/>
+            <stop offset="100%" stop-color="#2563EB" stop-opacity="0.16"/>
+          </linearGradient>
+          <linearGradient id="racket-fill" x1="40" y1="80" x2="290" y2="470" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0F766E" stop-opacity="0.14"/>
+            <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.03"/>
+          </linearGradient>
+        </defs>
+        <!-- Left architectural padel court geometry -->
+        <g transform="rotate(-14 140 310)">
+          <rect x="-50" y="95" width="330" height="440" rx="26" stroke="url(#court-stroke)" stroke-width="2" fill="url(#racket-fill)"/>
+          <line x1="-50" y1="315" x2="280" y2="315" stroke="#0F766E" stroke-opacity="0.28" stroke-width="2.5" stroke-dasharray="6 6"/>
+          <line x1="115" y1="165" x2="115" y2="465" stroke="#0F766E" stroke-opacity="0.22" stroke-width="1.8"/>
+          <line x1="-50" y1="165" x2="280" y2="165" stroke="#0F766E" stroke-opacity="0.2" stroke-width="1.5"/>
+          <line x1="-50" y1="465" x2="280" y2="465" stroke="#0F766E" stroke-opacity="0.2" stroke-width="1.5"/>
+        </g>
+        <!-- Stylized perforated padel racket watermark on far left -->
+        <g transform="translate(28 62) rotate(-26 110 150)">
+          <rect x="44" y="20" width="132" height="162" rx="66" stroke="#0F766E" stroke-opacity="0.22" stroke-width="2.2" fill="#14B8A6" fill-opacity="0.05"/>
+          <circle cx="88" cy="76" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="110" cy="76" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="132" cy="76" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="88" cy="102" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="110" cy="102" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="132" cy="102" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="88" cy="128" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="110" cy="128" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <circle cx="132" cy="128" r="5" fill="#0F766E" fill-opacity="0.18"/>
+          <path d="M97 182H123L118 258C117 265 114 270 110 270C106 270 103 265 102 258L97 182Z" stroke="#0F766E" stroke-opacity="0.2" stroke-width="2" fill="#0F766E" fill-opacity="0.06"/>
+        </g>
+        <!-- Dynamic padel ball trajectory arc -->
+        <path class="hero-ball-arc" d="M85 480 C 220 340, 390 120, 610 175" stroke="#14B8A6" stroke-opacity="0.34" stroke-width="2.2" stroke-dasharray="7 7" stroke-linecap="round"/>
+        <circle class="hero-arc-ball" cx="242" cy="296" r="11" fill="#A3E635" fill-opacity="0.85" stroke="#0F766E" stroke-opacity="0.5" stroke-width="2"/>
+        <circle cx="85" cy="480" r="6" fill="#14B8A6" fill-opacity="0.35"/>
+      </svg>
+
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="pulse-dot"></span> PLATEFORME PADEL TOUT-EN-UN</span>
+          <h1>Votre prochain match, <em>simplement.</em></h1>
+          <p>PadelBook réunit la réservation instantanée de terrains avec paiement en ligne sécurisé, le matchmaking validé par les joueurs et votre rating de progression après chaque partie.</p>
+          <div class="hero-tags" aria-label="Points clés">
+            <span><i data-icon="shieldCheck"></i> Paiement carte 100 % sécurisé</span>
+            <span><i data-icon="zap"></i> Créneaux temps réel</span>
+            <span><i data-icon="award"></i> Rating joueurs vérifié</span>
+          </div>
+          <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="pages/register.html">Créer un compte →</a>
+            <a class="btn btn-outline btn-lg" href="pages/login.html">Se connecter</a>
+          </div>
+          <div class="hero-proof">
+            <div class="avatar-stack"><span>Y</span><span>S</span><span>M</span><span>★</span></div>
+            <div>
+              <strong>Accès réservé aux membres</strong>
+              <small>Inscrivez-vous en 30 secondes pour accéder aux clubs et aux matchs.</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-pastel-card">
+            <div class="hero-card-top">
+              <span class="eyebrow light" style="margin-bottom:0">APRÈS CONNEXION</span>
+              <span class="hero-live-pill"><span class="pulse-dot" style="background:#A3E635"></span> LIVE CLUBS</span>
+            </div>
+            <h3>Tout votre padel au même endroit</h3>
+            <div class="hero-mini-court">
+              <div>
+                <strong>Créneaux temps réel · 90 min</strong>
+                <small>Réservation immédiate &amp; matchmaking vérifié</small>
+              </div>
+              <div class="hero-court-diagram" aria-hidden="true">
+                <span class="hero-court-ball"></span>
+              </div>
+            </div>
+            <div class="hero-feature-list">
+              <div class="hero-feature-item">
+                <div class="hero-feature-icon" data-icon="creditCard"></div>
+                <div>
+                  <strong>Paiement 100 % en ligne</strong>
+                  <small>Créneau bloqué instantanément · Remboursement auto si annulation</small>
+                </div>
+              </div>
+              <div class="hero-feature-item">
+                <div class="hero-feature-icon" data-icon="bell"></div>
+                <div>
+                  <strong>Matchs avec validation</strong>
+                  <small>Recevez les demandes, consultez le profil &amp; rating, acceptez ou refusez</small>
+                </div>
+              </div>
+              <div class="hero-feature-item">
+                <div class="hero-feature-icon" data-icon="trophy"></div>
+                <div>
+                  <strong>Rating accumulé après chaque match</strong>
+                  <small>Évaluez vos partenaires et grimpez dans le classement communauté</small>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="hero-float-badge">
+            <span data-icon="star"></span>
+            <span>4.9 Rating moyen · Promo PADEL10</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats-strip">
+      <div><strong>100%</strong><span>Paiement en ligne sécurisé</span></div>
+      <div><strong>24/7</strong><span>Disponibilités en temps réel</span></div>
+      <div><strong>★ 5.0</strong><span>Rating joueurs accumulé</span></div>
+      <div class="stats-note">RAPIDE · FIABLE · SÉCURISÉ</div>
+    </section>
+
+    <section class="section how-section" id="how">
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">COMMENT ÇA MARCHE</span>
+          <h2>Trois étapes pour entrer sur le court.</h2>
+        </div>
+        <p>Inscrivez-vous, réservez votre créneau en ligne<br>et retrouvez des partenaires à votre niveau.</p>
+      </div>
+      <div class="steps-grid">
+        <article class="step-card">
+          <span class="step-number">01 / PROFIL</span>
+          <div class="step-icon" data-icon="user"></div>
+          <h3>Créez votre profil</h3>
+          <p>Indiquez votre niveau, votre ville et votre style de jeu pour inspirer confiance aux organisateurs de matchs.</p>
+        </article>
+        <article class="step-card featured">
+          <span class="step-number">02 / RÉSERVATION</span>
+          <div class="step-icon" data-icon="calendar"></div>
+          <h3>Réservez &amp; payez en ligne</h3>
+          <p>Choisissez votre club, votre terrain et un créneau libre. Réglez par carte en ligne avec confirmation immédiate.</p>
+        </article>
+        <article class="step-card">
+          <span class="step-number">03 / COMMUNAUTÉ</span>
+          <div class="step-icon" data-icon="trophy"></div>
+          <h3>Jouez, validez &amp; notez</h3>
+          <p>Proposez un match, acceptez ou refusez les demandes selon le profil des joueurs et notez vos partenaires après la partie.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="cta-band">
+      <div>
+        <span class="eyebrow light">PRÊT À JOUER ?</span>
+        <h2>Rejoignez PadelBook dès maintenant.</h2>
+      </div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;position:relative">
+        <a class="btn btn-lime btn-lg" href="pages/register.html">Créer mon compte →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="public-footer">
+    <a class="brand" href="index.html"><span class="brand-mark"></span><span class="brand-word">padel<span class="brand-accent">book</span></span></a>
+    <span>© 2026 PadelBook. Tous droits réservés.</span>
+    <span>Play. Connect. Book.</span>
+  </footer>
+
+  <script src="js/components/icons.js?v=5"></script>
+  <script src="js/pages/landing.js?v=5"></script>
+</body>
+</html>

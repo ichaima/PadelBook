@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Inscription — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4">
+  <link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4">
+  <link rel="stylesheet" href="../css/auth.css?v=4">
+</head>
+<body class="auth-body">
+  <a class="brand auth-brand" href="../index.html"><span class="brand-mark"></span><span class="brand-word">padel<span class="brand-accent">book</span></span></a>
+  <main class="auth-layout">
+    <section class="auth-aside">
+      <span class="eyebrow light">REJOIGNEZ LA COMMUNAUTÉ</span>
+      <h1>Un court.<br>Quatre joueurs.<br><em>Votre rating.</em></h1>
+      <p>Créez votre profil joueur, réservez vos créneaux en ligne et jouez des matchs équilibrés.</p>
+      <div class="auth-aside-bottom">PADELBOOK · SIMPLE &amp; SÉCURISÉ</div>
+    </section>
+    <section class="auth-form-side">
+      <form class="auth-card" id="register-form">
+        <span class="eyebrow">BIENVENUE</span>
+        <h2>Créer un compte.</h2>
+        <p class="muted">Quelques informations et vous accédez aux terrains et matchs.</p>
+        <div id="auth-error" class="form-error" hidden></div>
+        <div class="form-row">
+          <label>Prénom<input name="first_name" placeholder="Votre prénom" required></label>
+          <label>Nom<input name="last_name" placeholder="Votre nom" required></label>
+        </div>
+        <label>Adresse e-mail<input type="email" name="email" placeholder="vous@exemple.com" required></label>
+        <label>Téléphone<input type="tel" name="phone" placeholder="+216 XX XXX XXX"></label>
+        <label>Mot de passe<input type="password" name="password" placeholder="8 caractères minimum" minlength="8" required></label>
+        <label class="check-label terms"><input type="checkbox" required> J'accepte les conditions d'utilisation.</label>
+        <button class="btn btn-primary btn-full btn-lg" type="submit">Créer mon compte →</button>
+        <p class="auth-switch">Vous avez déjà un compte ? <a href="login.html">Se connecter</a></p>
+      </form>
+    </section>
+  </main>
+  <script src="../js/config/api.config.js?v=4"></script>
+  <script src="../js/services/api.js?v=4"></script>
+  <script src="../js/services/auth.service.js?v=4"></script>
+  <script src="../js/components/icons.js?v=4"></script>
+  <script src="../js/pages/auth.js?v=4"></script>
+</body>
+</html>

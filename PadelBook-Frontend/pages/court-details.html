@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Détails du terrain — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4"><link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4"><link rel="stylesheet" href="../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../css/responsive.css?v=4">
+</head>
+<body data-page="courts" data-area="player">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar"></header>
+    <main class="page-content">
+      <a class="back-link" href="courts.html">← Retour aux terrains</a>
+      <div class="detail-hero court-img-1"><span class="tag tag-dark">CLUB PARTENAIRE</span></div>
+      <div class="detail-layout">
+        <section>
+          <div class="detail-title">
+            <div><span class="eyebrow">CHARGEMENT…</span><h1>Club <em>Padel</em></h1><p class="muted">Chargement des horaires…</p></div>
+            <span class="rating rating-large" id="club-rating-badge" hidden></span>
+          </div>
+          <div class="amenities"></div>
+          <div class="panel">
+            <h2>À propos du club</h2>
+            <p class="muted">Chargement…</p>
+            <h3 class="mt-24">Choisir un terrain</h3>
+            <div class="court-choice"></div>
+          </div>
+          <div class="panel" id="club-reviews-section">
+            <div class="panel-heading">
+              <div><span class="eyebrow">AVIS VÉRIFIÉS</span><h2>Avis des joueurs</h2></div>
+              <span class="count-badge" id="club-reviews-count">0 avis</span>
+            </div>
+            <div id="club-reviews-list"><p class="muted">Chargement…</p></div>
+            <form id="club-review-form" class="form-stack mt-24" style="padding-top:14px;border-top:1px solid var(--border)">
+              <strong style="font-size:.86rem">Laisser un avis (réservé aux clients du club)</strong>
+              <div class="form-row">
+                <label>Note<select id="club-review-score">
+                  <option value="5">★★★★★ (5/5)</option>
+                  <option value="4">★★★★☆ (4/5)</option>
+                  <option value="3">★★★☆☆ (3/5)</option>
+                  <option value="2">★★☆☆☆ (2/5)</option>
+                  <option value="1">★☆☆☆☆ (1/5)</option>
+                </select></label>
+                <label>Commentaire<input id="club-review-comment" maxlength="300" placeholder="Qualité des terrains, accueil..."></label>
+              </div>
+              <button type="submit" class="btn btn-outline btn-sm" style="width:max-content">Publier mon avis</button>
+            </form>
+          </div>
+        </section>
+        <aside class="panel booking-box">
+          <span class="eyebrow">RÉSERVER &amp; PAYER EN LIGNE</span>
+          <div class="booking-price-big">-- TND <small>/ heure</small></div>
+          <form id="booking-form">
+            <label>Date<input type="date" id="booking-date" required></label>
+            <label>Durée
+              <select id="booking-duration">
+                <option value="1">1 heure</option>
+                <option value="1.5" selected>1 h 30 (recommandé)</option>
+                <option value="2">2 heures</option>
+              </select>
+            </label>
+            <div>
+              <span style="display:block;font-size:.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">Créneaux disponibles</span>
+              <div class="slot-pills" id="slot-pills"><p class="muted" style="grid-column:1/-1;font-size:.78rem">Chargement…</p></div>
+              <select id="booking-time" required style="margin-top:8px"><option value="">Choisir un horaire</option></select>
+            </div>
+            <label class="check-label" style="padding:10px;background:var(--bg);border-radius:10px;border:1px solid var(--border)">
+              <input type="checkbox" id="open-as-match-cb">
+              <span>Ouvrir ce créneau en match communautaire (90 min)</span>
+            </label>
+            <div id="open-match-fields" class="form-stack hidden" style="padding:12px;border:1px dashed var(--border-strong);border-radius:10px">
+              <label>Nom du match<input id="booking-match-name" placeholder="Ex. Match du soir"></label>
+              <label>Niveau souhaité<select id="booking-match-level">
+                <option value="all">Tous niveaux</option>
+                <option value="beginner">Débutant</option>
+                <option value="intermediate">Intermédiaire</option>
+                <option value="advanced">Avancé</option>
+              </select></label>
+            </div>
+            <div class="booking-total"><span>Total à régler</span><strong id="booking-total">-- TND</strong></div>
+            <button class="btn btn-primary btn-full" type="submit">Passer au paiement en ligne →</button>
+            <small class="form-note"><span data-icon="lock"></span> Paiement par carte obligatoire · Remboursement auto si annulation.</small>
+          </form>
+        </aside>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../js/config/api.config.js?v=4"></script>
+<script src="../js/services/api.js?v=4"></script>
+<script src="../js/services/auth.service.js?v=4"></script>
+<script src="../js/services/user.service.js?v=4"></script>
+<script src="../js/services/court.service.js?v=4"></script>
+<script src="../js/services/reservation.service.js?v=4"></script>
+<script src="../js/services/match.service.js?v=4"></script>
+<script src="../js/services/payment.service.js?v=4"></script>
+<script src="../js/components/icons.js?v=4"></script>
+<script src="../js/components/sidebar.js?v=4"></script>
+<script src="../js/pages/app.js?v=4"></script>
+<script src="../js/pages/booking.js?v=4"></script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+/* PadelBook design tokens */
+:root{
+ --primary:#123D32;--primary-dark:#0B2B23;--primary-light:#1D5A48;
+ --lime:#A8D96C;--lime-hover:#96C95B;--lime-soft:#EFF7E5;
+ --bg:#F6F7F2;--surface:#FFFFFF;--surface-soft:#F0F3EC;
+ --text:#242B29;--muted:#737E77;--subtle:#9AA39D;--border:#E5E9E2;
+ --success:#278653;--warning:#B8791C;--danger:#C64D4D;--info:#4389C8;
+ --font:'DM Sans',sans-serif;--heading:'Manrope',sans-serif;
+ --xs:.75rem;--sm:.875rem;--base:1rem;--lg:1.125rem;--xl:1.25rem;--2xl:1.5rem;--3xl:1.875rem;--4xl:2.5rem;
+ --s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s5:1.25rem;--s6:1.5rem;--s8:2rem;--s10:2.5rem;--s12:3rem;
+ --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;--r-full:999px;
+ --shadow-sm:0 2px 8px rgba(22,48,38,.05);--shadow:0 8px 24px rgba(22,48,38,.07);--shadow-lg:0 18px 48px rgba(22,48,38,.12);
+ --container:1200px;--sidebar:252px;--topbar:76px;
+ --fast:.18s ease;--normal:.28s ease;
+}
+*,:before,:after{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:var(--font);font-size:var(--base);line-height:1.6;color:var(--text);background:var(--bg)}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}img{max-width:100%;display:block}

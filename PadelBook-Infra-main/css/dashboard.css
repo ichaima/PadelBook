@@ -1,0 +1,2 @@
+/* Dashboard-specific refinements */
+.page-content>.panel:last-child{margin-bottom:0}.admin-grid{grid-template-columns:minmax(0,1.6fr) minmax(260px,.8fr)}.admin-grid .panel{min-height:300px}.compact-stats{margin-top:5px}.searchable-rows tr{transition:background .15s}.searchable-rows tr:hover{background:#FAFCF8}

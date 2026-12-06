@@ -1,0 +1,5 @@
+# Ce fichier est genere par scripts/bootstrap-state.sh sous le nom backend.hcl
+bucket       = "padelbook-tfstate-123456789012"
+key          = "padelbook/dev/terraform.tfstate"
+region       = "us-east-1"
+use_lockfile = true

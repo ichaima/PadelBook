@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Accueil — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4"><link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4"><link rel="stylesheet" href="../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../css/responsive.css?v=4">
+</head>
+<body data-page="dashboard" data-area="player">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar"></header>
+    <main class="page-content">
+      <section class="welcome-row">
+        <div><span class="eyebrow">CHARGEMENT…</span><h1>Bonjour, <em>joueur.</em></h1><p class="muted">Prêt à organiser votre prochain match de padel ?</p></div>
+        <a class="btn btn-primary" href="courts.html"><span data-icon="plus"></span> Réserver un terrain</a>
+      </section>
+      <div id="dashboard-pending-banner" class="alert-banner hidden"></div>
+      <section class="stats-grid">
+        <article class="stat-card"><span class="stat-icon green" data-icon="calendar"></span><span class="stat-label">Réservations à venir</span><strong>--</strong><small class="positive">Chargement…</small></article>
+        <article class="stat-card"><span class="stat-icon lime" data-icon="users"></span><span class="stat-label">Matchs joués</span><strong>--</strong><small class="muted">Depuis votre inscription</small></article>
+        <article class="stat-card"><span class="stat-icon purple" data-icon="clock"></span><span class="stat-label">Heures de jeu</span><strong>--</strong><small class="muted">Sur le court</small></article>
+        <article class="stat-card"><span class="stat-icon orange" data-icon="star"></span><span class="stat-label">Rating joueur</span><strong>--</strong><small class="muted">—</small></article>
+      </section>
+      <div class="content-grid">
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">À NE PAS MANQUER</span><h2>Votre prochaine réservation</h2></div><a class="text-link" href="reservations.html">Tout voir →</a></div>
+          <div id="next-reservation-box"><p class="muted">Chargement…</p></div>
+          <div class="panel-heading subheading"><h3>Clubs populaires</h3><a class="text-link" href="courts.html">Explorer →</a></div>
+          <div class="mini-court-list" id="suggested-clubs-box"><p class="muted">Chargement…</p></div>
+        </section>
+        <aside class="panel match-panel">
+          <div class="panel-heading"><div><span class="eyebrow">COMMUNAUTÉ</span><h2>Matchs ouverts</h2></div><span class="count-badge" id="open-matches-count">—</span></div>
+          <div id="open-matches-box"><p class="muted">Chargement…</p></div>
+        </aside>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../js/config/api.config.js?v=4"></script>
+<script src="../js/services/api.js?v=4"></script>
+<script src="../js/services/auth.service.js?v=4"></script>
+<script src="../js/services/user.service.js?v=4"></script>
+<script src="../js/services/court.service.js?v=4"></script>
+<script src="../js/services/reservation.service.js?v=4"></script>
+<script src="../js/services/match.service.js?v=4"></script>
+<script src="../js/services/payment.service.js?v=4"></script>
+<script src="../js/components/icons.js?v=4"></script>
+<script src="../js/components/sidebar.js?v=4"></script>
+<script src="../js/pages/app.js?v=4"></script>
+<script src="../js/pages/player-dashboard.js?v=4"></script>
+</body>
+</html>

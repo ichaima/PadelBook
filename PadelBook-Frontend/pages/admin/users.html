@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Joueurs &amp; Comptes — PadelBook Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/variables.css?v=4"><link rel="stylesheet" href="../../css/main.css?v=4">
+  <link rel="stylesheet" href="../../css/components.css?v=4"><link rel="stylesheet" href="../../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../../css/responsive.css?v=4">
+</head>
+<body data-page="users" data-area="admin">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="mobile-menu-toggle" id="sidebar-toggle" aria-label="Menu"></button>
+      <div class="topbar-breadcrumb">Espace administrateur <span>/</span> Joueurs &amp; Comptes</div>
+      <div class="topbar-actions">
+        <button class="icon-btn notification-btn" aria-label="Notifications"></button>
+        <a class="topbar-user" href="../profile.html"><span class="user-avatar">--</span><span><strong>Chargement…</strong><small>Administrateur</small></span></a>
+      </div>
+    </header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div>
+          <span class="eyebrow">COMMUNAUTÉ &amp; COMPTES</span>
+          <h1>Joueurs &amp; <em>comptes.</em></h1>
+          <p class="muted">Consultez les profils joueurs, leur rating et gérez la suspension des comptes (rôles protégés).</p>
+        </div>
+        <button class="btn btn-primary" data-open-modal="add-user"><span data-icon="plus"></span> Créer un compte</button>
+      </section>
+      <div class="filter-bar">
+        <label class="search-field"><span data-icon="search"></span> <input placeholder="Rechercher par nom ou e-mail..." id="admin-search"></label>
+        <select id="filter-role"><option value="">Tous les rôles</option><option value="player">Joueur</option><option value="admin">Administrateur</option></select>
+        <select id="filter-status"><option value="">Tous les statuts</option><option value="active">Actif</option><option value="suspended">Suspendu</option></select>
+      </div>
+      <section class="panel table-panel">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>UTILISATEUR</th><th>RÔLE &amp; RATING</th><th>INSCRIPTION</th><th>RÉSERVATIONS</th><th>STATUT</th><th>ACTIONS</th></tr></thead>
+            <tbody id="users-tbody"><tr><td colspan="6" class="muted">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+        <div id="users-pager" style="display:flex;justify-content:space-between;align-items:center;padding:14px 20px;font-size:.86rem"></div>
+      </section>
+      <div class="modal-backdrop" id="add-user">
+        <div class="modal">
+          <div class="modal-head"><div><span class="eyebrow">NOUVEAU COMPTE</span><h2>Créer un utilisateur</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form class="form-stack" id="add-user-form">
+            <label>Nom complet<input name="full_name" required placeholder="Ex. Sami Ben Ali"></label>
+            <label>E-mail<input type="email" name="email" required placeholder="sami@padelbook.tn"></label>
+            <label>Rôle initial<select name="role"><option value="player">Joueur</option><option value="admin">Administrateur</option></select></label>
+            <label>Mot de passe (optionnel — généré si vide)<input type="password" name="password" minlength="8" placeholder="8 caractères minimum"></label>
+            <button class="btn btn-primary btn-full" type="submit">Créer le compte</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../../js/config/api.config.js?v=4"></script>
+<script src="../../js/services/api.js?v=4"></script>
+<script src="../../js/services/auth.service.js?v=4"></script>
+<script src="../../js/services/user.service.js?v=4"></script>
+<script src="../../js/services/admin.service.js?v=4"></script>
+<script src="../../js/components/icons.js?v=4"></script>
+<script src="../../js/components/sidebar.js?v=4"></script>
+<script src="../../js/pages/app.js?v=4"></script>
+<script src="../../js/pages/admin-users.js?v=4"></script>
+</body>
+</html>

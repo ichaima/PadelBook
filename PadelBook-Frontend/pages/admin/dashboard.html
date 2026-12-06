@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Vue d'ensemble — PadelBook Admin</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/variables.css?v=4"><link rel="stylesheet" href="../../css/main.css?v=4">
+  <link rel="stylesheet" href="../../css/components.css?v=4"><link rel="stylesheet" href="../../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../../css/responsive.css?v=4">
+</head>
+<body data-page="dashboard" data-area="admin">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar">
+      <button class="mobile-menu-toggle" id="sidebar-toggle" aria-label="Menu"></button>
+      <div class="topbar-breadcrumb">Espace administrateur <span>/</span> Vue d'ensemble</div>
+      <div class="topbar-actions">
+        <button class="icon-btn notification-btn" aria-label="Notifications"></button>
+        <a class="topbar-user" href="../profile.html"><span class="user-avatar">--</span><span><strong>Chargement…</strong><small>Administrateur</small></span></a>
+      </div>
+    </header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">ESPACE ADMINISTRATEUR</span><h1>Vue <em>d'ensemble.</em></h1><p class="muted">Pilotage en direct des réservations, terrains et paiements en ligne.</p></div>
+        <button class="btn btn-outline" id="today-label" type="button">—</button>
+      </section>
+      <section class="stats-grid">
+        <article class="stat-card"><span class="stat-icon green" data-icon="users"></span><span class="stat-label">Utilisateurs</span><strong>--</strong><small class="muted">—</small></article>
+        <article class="stat-card"><span class="stat-icon lime" data-icon="calendar"></span><span class="stat-label">Réservations (mois)</span><strong>--</strong><small class="muted">—</small></article>
+        <article class="stat-card"><span class="stat-icon purple" data-icon="mapPin"></span><span class="stat-label">Terrains actifs</span><strong>--</strong><small class="muted">—</small></article>
+        <article class="stat-card"><span class="stat-icon orange" data-icon="creditCard"></span><span class="stat-label">Revenus du mois</span><strong>--</strong><small class="muted">—</small></article>
+      </section>
+      <div class="content-grid admin-grid">
+        <section class="panel">
+          <div class="panel-heading">
+            <div><span class="eyebrow">PERFORMANCE</span><h2>Activité des réservations</h2></div>
+            <select id="stats-days"><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
+          </div>
+          <div class="chart-placeholder">
+            <div class="chart-y" id="activity-y"><span>4</span><span>3</span><span>2</span><span>1</span><span>0</span></div>
+            <div class="chart-bars" id="activity-bars"></div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-heading"><div><span class="eyebrow">RÉPARTITION</span><h2>Statut des paiements</h2></div></div>
+          <div class="payment-donut"><div id="donut-center"><strong>--</strong><small>TND encaissés</small></div></div>
+          <div class="legend-list">
+            <span><i class="legend-dot"></i>Encaissés en ligne <b id="legend-online">100%</b></span>
+            <span><i class="legend-dot lime-dot"></i>Remboursés <b id="legend-onsite">0%</b></span>
+          </div>
+        </section>
+      </div>
+      <section class="panel table-panel">
+        <div class="panel-heading"><h2>Dernières réservations</h2><a class="text-link" href="reservations.html">Voir tout →</a></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>CLIENT</th><th>TERRAIN</th><th>DATE</th><th>MONTANT</th><th>STATUT</th></tr></thead>
+            <tbody id="recent-reservations-body"><tr><td colspan="5" class="muted">Chargement…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../../js/config/api.config.js?v=4"></script>
+<script src="../../js/services/api.js?v=4"></script>
+<script src="../../js/services/auth.service.js?v=4"></script>
+<script src="../../js/services/admin.service.js?v=4"></script>
+<script src="../../js/components/icons.js?v=4"></script>
+<script src="../../js/components/sidebar.js?v=4"></script>
+<script src="../../js/pages/app.js?v=4"></script>
+<script src="../../js/pages/admin-dashboard.js?v=4"></script>
+</body>
+</html>

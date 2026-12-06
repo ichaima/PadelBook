@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Connexion — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4">
+  <link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4">
+  <link rel="stylesheet" href="../css/auth.css?v=4">
+</head>
+<body class="auth-body">
+  <a class="brand auth-brand" href="../index.html"><span class="brand-mark"></span><span class="brand-word">padel<span class="brand-accent">book</span></span></a>
+  <main class="auth-layout">
+    <section class="auth-aside">
+      <span class="eyebrow light">PLAY. CONNECT. BOOK.</span>
+      <h1>Le terrain<br>vous <em>attend.</em></h1>
+      <p>Connectez-vous pour réserver votre court en ligne, gérer vos demandes de match et suivre votre rating joueur.</p>
+      <div class="auth-aside-bottom">PADELBOOK · EXPÉRIENCE JOUEUR &amp; CLUB</div>
+    </section>
+    <section class="auth-form-side">
+      <form class="auth-card" id="login-form">
+        <span class="eyebrow">BON RETOUR PARMI NOUS</span>
+        <h2>Connectez-vous.</h2>
+        <p class="muted">Accédez à votre espace PadelBook.</p>
+        <div id="auth-error" class="form-error" hidden></div>
+        <label>Adresse e-mail<input type="email" name="email" placeholder="vous@exemple.com" required></label>
+        <label>Mot de passe<input type="password" name="password" placeholder="Votre mot de passe" required minlength="6"></label>
+        <div class="auth-options">
+          <label class="check-label"><input type="checkbox"> Se souvenir de moi</label>
+          <a href="#" class="text-link" id="forgot-password">Mot de passe oublié ?</a>
+        </div>
+        <button class="btn btn-primary btn-full btn-lg" type="submit">Se connecter →</button>
+        <button class="btn btn-outline btn-full btn-sm" type="button" id="fill-demo-player">Remplir compte joueur démo</button>
+        <p class="auth-switch">Pas encore de compte ? <a href="register.html">Créer un compte</a></p>
+      </form>
+    </section>
+  </main>
+  <script src="../js/config/api.config.js?v=4"></script>
+  <script src="../js/services/api.js?v=4"></script>
+  <script src="../js/services/auth.service.js?v=4"></script>
+  <script src="../js/components/icons.js?v=4"></script>
+  <script src="../js/pages/auth.js?v=4"></script>
+</body>
+</html>

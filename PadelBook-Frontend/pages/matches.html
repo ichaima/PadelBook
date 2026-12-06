@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F766E">
+  <title>Matchs — PadelBook</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/variables.css?v=4"><link rel="stylesheet" href="../css/main.css?v=4">
+  <link rel="stylesheet" href="../css/components.css?v=4"><link rel="stylesheet" href="../css/dashboard.css?v=4">
+  <link rel="stylesheet" href="../css/responsive.css?v=4">
+</head>
+<body data-page="matches" data-area="player">
+<div class="app-layout">
+  <aside class="sidebar" id="sidebar"></aside>
+  <div class="app-main">
+    <header class="app-topbar"></header>
+    <main class="page-content">
+      <section class="page-heading">
+        <div><span class="eyebrow">JOUEZ ENSEMBLE</span><h1>Trouvez votre <em>match.</em></h1><p class="muted">Proposez un match, validez les demandes des joueurs et notez vos partenaires après la partie.</p></div>
+        <button class="btn btn-primary" data-open-modal="create-match"><span data-icon="plus"></span> Proposer un match</button>
+      </section>
+
+      <div id="pending-requests-banner" class="alert-banner hidden"></div>
+
+      <div class="tabs" data-match-tabs>
+        <button class="active" data-mtab="open">Matchs ouverts <span id="tab-count-open">0</span></button>
+        <button data-mtab="mine">Mes matchs &amp; demandes <span id="tab-count-mine">0</span></button>
+        <button data-mtab="past">Matchs passés · À évaluer <span id="tab-count-past">0</span></button>
+      </div>
+
+      <div class="filter-bar">
+        <label class="search-field"><span data-icon="search"></span> <input id="match-search" placeholder="Rechercher un match, club, ville..."></label>
+        <select id="match-level">
+          <option value="">Tous les niveaux</option>
+          <option value="all">Ouvert à tous</option>
+          <option value="beginner">Débutant</option>
+          <option value="intermediate">Intermédiaire</option>
+          <option value="advanced">Avancé</option>
+        </select>
+        <select id="match-zone"><option value="">Toutes les zones</option></select>
+        <button class="btn btn-outline" id="clear-match-filters" type="button">Réinitialiser</button>
+      </div>
+
+      <div class="match-grid" id="match-grid"><p class="muted">Chargement des matchs…</p></div>
+
+      <!-- Modal Création de match -->
+      <div class="modal-backdrop" id="create-match">
+        <div class="modal">
+          <div class="modal-head"><div><span class="eyebrow">COMMUNAUTÉ PADELBOOK</span><h2>Proposer un match</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form id="create-match-form" class="form-stack">
+            <label>Nom du match<input name="name" required placeholder="Ex. Match du vendredi soir"></label>
+            <label>Terrain<select name="court_id" id="match-court-select" required></select></label>
+            <div class="form-row">
+              <label>Date<input type="date" name="date" id="match-date-input" required></label>
+              <label>Créneau libre (90 min)<select name="start_time" id="match-time-select" required><option value="">Choisir un créneau</option></select></label>
+            </div>
+            <label>Niveau souhaité<select name="skill_level">
+              <option value="all">Tous niveaux</option>
+              <option value="beginner">Débutant</option>
+              <option value="intermediate">Intermédiaire</option>
+              <option value="advanced">Avancé</option>
+            </select></label>
+            <label>Note aux joueurs (optionnel)<textarea name="description" rows="2" maxlength="300" placeholder="Ambiance, côté préféré, niveau recherché..."></textarea></label>
+            <button class="btn btn-primary btn-full" type="submit">Passer au paiement en ligne →</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Discussion / Chat du match -->
+      <div class="modal-backdrop" id="chat-match-modal">
+        <div class="modal" style="max-width:490px">
+          <div class="modal-head"><div><span class="eyebrow">DISCUSSION DU MATCH</span><h2 id="chat-modal-title">Lobby</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <div class="chat-messages" id="chat-messages-box"><p class="muted">Chargement…</p></div>
+          <form id="chat-match-form" style="display:flex;gap:8px">
+            <input type="hidden" id="chat-match-id">
+            <input id="chat-message-input" required maxlength="300" placeholder="Écrire un message aux joueurs...">
+            <button class="btn btn-primary btn-sm" type="submit">Envoyer</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Demande pour rejoindre -->
+      <div class="modal-backdrop" id="join-match-modal">
+        <div class="modal" style="max-width:420px">
+          <div class="modal-head"><div><span class="eyebrow">DEMANDE DE PARTICIPATION</span><h2 id="join-modal-title">Rejoindre le match</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form id="join-match-form" class="form-stack">
+            <input type="hidden" name="match_id" id="join-match-id">
+            <p class="muted" style="font-size:.84rem">L'organisateur recevra une notification avec votre profil et votre note, et pourra accepter ou refuser votre demande.</p>
+            <label>Message à l'organisateur (optionnel)<textarea name="message" id="join-match-msg" rows="3" maxlength="200" placeholder="Ex. Dispo à l'heure, je joue côté droit !"></textarea></label>
+            <button class="btn btn-primary btn-full" type="submit">Envoyer la demande</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Modal Évaluation post-match -->
+      <div class="modal-backdrop" id="rate-match-modal">
+        <div class="modal" style="max-width:460px">
+          <div class="modal-head"><div><span class="eyebrow">ÉVALUATION POST-MATCH</span><h2 id="rate-modal-title">Noter un joueur</h2></div><button class="icon-btn" data-close-modal><span data-icon="x"></span></button></div>
+          <form id="rate-match-form" class="form-stack">
+            <input type="hidden" id="rate-match-id">
+            <label>Joueur à évaluer<select id="rate-player-select" required></select></label>
+            <div>
+              <span style="display:block;font-size:.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">Note globale</span>
+              <div class="star-picker" id="rate-star-picker">
+                <button type="button" class="star-btn active" data-score="1">★</button>
+                <button type="button" class="star-btn active" data-score="2">★</button>
+                <button type="button" class="star-btn active" data-score="3">★</button>
+                <button type="button" class="star-btn active" data-score="4">★</button>
+                <button type="button" class="star-btn" data-score="5">★</button>
+              </div>
+              <input type="hidden" id="rate-score-input" value="4">
+            </div>
+            <div>
+              <span style="display:block;font-size:.78rem;font-weight:700;color:var(--text-secondary);margin-bottom:6px">Impression sur le terrain</span>
+              <div class="impression-chips" id="rate-impression-chips">
+                <button type="button" class="impression-chip active" data-imp="fair_play">Fair-play</button>
+                <button type="button" class="impression-chip" data-imp="great_partner">Super partenaire</button>
+                <button type="button" class="impression-chip" data-imp="competitive">Très compétitif</button>
+                <button type="button" class="impression-chip" data-imp="punctual">Ponctuel</button>
+                <button type="button" class="impression-chip" data-imp="learning">En progression</button>
+              </div>
+              <input type="hidden" id="rate-impression-input" value="fair_play">
+            </div>
+            <label>Commentaire (optionnel)<textarea id="rate-comment-input" rows="2" maxlength="280" placeholder="Ex. Très bonne communication au filet !"></textarea></label>
+            <button class="btn btn-primary btn-full" type="submit">Enregistrer l'évaluation</button>
+          </form>
+        </div>
+      </div>
+    </main>
+    <footer class="app-footer"><span>© 2026 PadelBook</span><span>Play. Connect. Book.</span></footer>
+  </div>
+</div>
+<div class="toast-region" id="toast-region" aria-live="polite"></div>
+<script src="../js/config/api.config.js?v=4"></script>
+<script src="../js/services/api.js?v=4"></script>
+<script src="../js/services/auth.service.js?v=4"></script>
+<script src="../js/services/user.service.js?v=4"></script>
+<script src="../js/services/court.service.js?v=4"></script>
+<script src="../js/services/reservation.service.js?v=4"></script>
+<script src="../js/services/match.service.js?v=4"></script>
+<script src="../js/services/payment.service.js?v=4"></script>
+<script src="../js/components/icons.js?v=4"></script>
+<script src="../js/components/sidebar.js?v=4"></script>
+<script src="../js/pages/app.js?v=4"></script>
+<script src="../js/pages/matches.js?v=4"></script>
+</body>
+</html>

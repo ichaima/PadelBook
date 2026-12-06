@@ -1,0 +1,2 @@
+/* Small reusable components */
+.empty-state{text-align:center;padding:45px 20px;color:var(--muted)}.empty-state strong{display:block;color:var(--text);margin-bottom:5px}.divider{height:1px;background:var(--border);margin:15px 0}.notification-dot{width:7px;height:7px;background:#E18C56;border-radius:50%}.row-action{font-weight:900;letter-spacing:2px}.back-link:hover{text-decoration:underline}.hidden{display:none!important}
