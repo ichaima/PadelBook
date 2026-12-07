@@ -24,7 +24,7 @@ Internet
 
 - **Sécurité SSH zéro-copie** : seul le **Bastion public** accepte le SSH (limité à votre IP `/32` auto-détectée), avec **SSH Agent Forwarding (`ssh -A`)** pour rebondir vers les instances privées App et NAT sans jamais copier la clé `.pem`.
 - **Haute disponibilité réseau & données** : **ASG NAT** avec auto-réparation (`modify-instance-attribute --no-source-dest-check` + `replace-route` dynamique au boot), **ASG App** sur 2 AZ (TargetTracking CPU 60%), et **RDS Multi-AZ Standby**.
-- **Supervision & Budget** : tableau de bord CloudWatch `padelbook`, **5 alarmes** (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`, `budget-estime`), logs Nginx (`/padelbook/nginx`) et API (`/padelbook/api`).
+- **Supervision & Budget** : tableau de bord CloudWatch `padelbook`, **5 alarmes** (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`, `budget-estime`), journaux applicatifs et système (`/padelbook/nginx`, `/padelbook/api`, `/padelbook/system`).
 - **Stockage S3** : `padelbook-app-<compte>` (archives versionnées `releases/` + secrets `secrets/db.env`) et `padelbook-tfstate-<compte>` (état Terraform distant).
 - **Bonus Boto3 (§9.1)** : script Python [scripts/padelbook_ops.py](scripts/padelbook_ops.py) (`audit`, `cost-report`, `cleanup-idle`) intégré à `scripts/verifier.sh`.
 

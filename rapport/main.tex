@@ -1,0 +1,164 @@
+% =====================================================================
+%  Rapport de projet : PadelBook (TEK-UP University — ING-4-CIM)
+%  Compiler avec pdfLaTeX (Overleaf : Menu > Compiler = pdfLaTeX)
+% =====================================================================
+\documentclass[10pt,a4paper,openany]{report}
+\makeatletter
+\renewcommand\normalsize{\@setfontsize\normalsize{10.2}{12.2}}
+\makeatother
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}
+\usepackage[french]{babel}
+\usepackage[a4paper,top=2.2cm,bottom=2.1cm,left=2.2cm,right=2.0cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage[most]{tcolorbox}
+\usepackage{setspace}
+\usepackage{etoolbox}
+\AtBeginEnvironment{table}{\small}
+\usepackage{url}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
+
+% ---------- Palette harmonisée avec l'interface PadelBook (Athletic Teal & Slate) ----------
+\definecolor{pbteal}{HTML}{0F766E}
+\definecolor{pbslate}{HTML}{0F172A}
+\definecolor{pblime}{HTML}{65A30D}
+\definecolor{pbsoft}{HTML}{ECFDF5}
+\definecolor{codebg}{HTML}{F8FAFC}
+\definecolor{codegray}{HTML}{64748B}
+
+% ---------- Mise en page ----------
+\setstretch{1.04}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=1.5pt,topsep=3pt,parsep=0pt}
+\captionsetup{font=small,labelfont={bf,color=pbteal},labelsep=period}
+\renewcommand{\arraystretch}{1.14}
+
+\titleformat{\chapter}[block]
+  {\normalfont\LARGE\bfseries\color{pbslate}}
+  {\color{pbteal}\thechapter}{0.6em}{\LARGE}[\vspace{2pt}{\color{pbteal}\titlerule[1.3pt]}]
+\titlespacing*{\chapter}{0pt}{-22pt}{10pt}
+\titleformat{\section}{\normalfont\Large\bfseries\color{pbteal}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{pbslate}}{\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{7pt}{2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{codegray}TEK-UP University · Projet PadelBook}
+\fancyhead[R]{\small\color{codegray}\leftmark}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% ---------- Code ----------
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\lstdefinelanguage{HCL}{
+  morekeywords={resource,module,variable,output,data,locals,provider,terraform,backend},
+  sensitive=true, morecomment=[l]{\#}, morestring=[b]"}
+\lstset{
+  basicstyle=\ttfamily\fontsize{7.8}{9.2}\selectfont, backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{pbteal!30}, framesep=4pt, xleftmargin=4pt, xrightmargin=4pt,
+  keywordstyle=\color{pbteal}\bfseries, commentstyle=\color{codegray}\itshape,
+  stringstyle=\color{pblime!85!black}, breaklines=true, columns=fullflexible,
+  showstringspaces=false, aboveskip=4pt, belowskip=3pt, captionpos=b,
+  literate={é}{{\'e}}1 {è}{{\`e}}1 {ê}{{\^e}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ù}{{\`u}}1
+           {î}{{\^i}}1 {ô}{{\^o}}1 {ç}{{\c c}}1 {É}{{\'E}}1 {û}{{\^u}}1 {’}{{'}}1 {«}{{<<}}1 {»}{{>>}}1,
+}
+
+% ---------- Encadrés ----------
+\newtcolorbox{astuce}[1][]{enhanced,breakable,colback=pbsoft,colframe=pblime,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,fonttitle=\bfseries\small,title=#1,
+  coltitle=white,colbacktitle=pblime,attach boxed title to top left={yshift=-2mm,xshift=4mm},
+  boxed title style={size=small}}
+\newtcolorbox{aretenir}{enhanced,breakable,colback=white,colframe=pbteal,boxrule=0.6pt,
+  left=6pt,right=6pt,top=4pt,bottom=4pt,title={À retenir},fonttitle=\bfseries\small,
+  coltitle=white,colbacktitle=pbteal,attach boxed title to top left={yshift=-2mm,xshift=4mm},
+  boxed title style={size=small}}
+
+% ---------- Figures : insérées automatiquement dès qu'elles existent dans figures/ ----------
+%  Utilisation : \figurePH{nom-sans-extension}{Légende}{label}{Description attendue}
+\newcommand{\figbox}[2]{%
+  \begin{tcolorbox}[enhanced,colback=gray!4,colframe=gray!4,boxrule=0pt,
+      borderline={0.8pt}{0pt}{pbteal!55,dash pattern=on 4pt off 3pt},
+      height=3.4cm,valign=center,halign=center]
+    {\bfseries\color{pbslate}Emplacement réservé — Figure / Diagramme}\\[2pt]
+    {\small Fichier attendu : \texttt{figures/#1.png} (ou \texttt{.pdf}, \texttt{.jpg})}\\[3pt]
+    {\small\itshape\color{codegray} #2}
+  \end{tcolorbox}}
+\newcommand{\figurePH}[4]{%
+  \begin{figure}[htbp]\centering
+  \IfFileExists{figures/#1.png}{\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{figures/#1.png}}{%
+  \IfFileExists{figures/#1.pdf}{\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{figures/#1.pdf}}{%
+  \IfFileExists{figures/#1.jpg}{\includegraphics[width=\linewidth,height=.27\textheight,keepaspectratio]{figures/#1.jpg}}{%
+  \figbox{#1}{#4}}}}
+  \caption{#2}\label{#3}
+  \end{figure}}
+
+% ---------- Métadonnées de la page de garde ----------
+\newcommand{\titreprojet}{PadelBook}
+\newcommand{\soustitre}{Conception, développement full-stack et déploiement haute disponibilité sur AWS avec Terraform}
+\newcommand{\etablissement}{TEK-UP University}
+\newcommand{\ecolecomplet}{École Supérieure Privée de Technologies et d'Ingénierie}
+\newcommand{\encadrant}{M. Chebbi Hamdi}
+\newcommand{\anneeuniv}{2026--2027}
+\newcommand{\groupe}{ING-4-CIM}
+\newcommand{\repogit}{https://github.com/ichaima/PadelBook.git}
+
+\makeatletter
+\patchcmd{\thebibliography}{\chapter*{\bibname}\@mkboth{\MakeUppercase\bibname}{\MakeUppercase\bibname}}{\section*{Références et Webographie}}{}{\typeout{patch bib failed}}
+\makeatother
+
+\begin{document}
+\input{chapitres/00-garde}
+\pagenumbering{roman}
+\input{chapitres/00-resume}
+\setcounter{tocdepth}{1}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+\pagenumbering{arabic}
+
+\input{chapitres/01-introduction}
+\input{chapitres/02-analyse}
+\input{chapitres/03-architecture}
+\input{chapitres/04-backend}
+\input{chapitres/05-api}
+\input{chapitres/06-frontend}
+\input{chapitres/07-tests}
+\input{chapitres/08-deploiement}
+\input{chapitres/09-resultats}
+\input{chapitres/10-conclusion}
+
+\appendix
+\input{chapitres/11-annexes}
+
+\begin{thebibliography}{10}
+\bibitem{flask} Pallets Projects. \emph{Flask documentation}. \url{https://flask.palletsprojects.com}
+\bibitem{sqla} SQLAlchemy. \emph{SQLAlchemy 2.0 documentation}. \url{https://docs.sqlalchemy.org}
+\bibitem{alembic} Alembic. \emph{Alembic documentation}. \url{https://alembic.sqlalchemy.org}
+\bibitem{jwt} M. Jones, J. Bradley, N. Sakimura. \emph{JSON Web Token (JWT)}, RFC 7519, 2015. \url{https://www.rfc-editor.org/rfc/rfc7519}
+\bibitem{mysql} Oracle. \emph{MySQL 8.0 Reference Manual : InnoDB Locking Reads (SELECT ... FOR UPDATE) & Transaction Isolation}. \url{https://dev.mysql.com/doc/refman/8.0/en/innodb-locking-reads.html}
+\bibitem{tf} HashiCorp. \emph{Terraform documentation}. \url{https://developer.hashicorp.com/terraform}
+\bibitem{aws} Amazon Web Services. \emph{AWS Documentation (VPC, EC2 Auto Scaling, ELB, RDS Multi-AZ, CloudWatch)}. \url{https://docs.aws.amazon.com}
+\bibitem{boto3} Amazon Web Services. \emph{Boto3 — AWS SDK for Python Documentation}. \url{https://boto3.amazonaws.com/v1/documentation/api/latest/index.html}
+\bibitem{gunicorn} Gunicorn. \emph{Gunicorn documentation}. \url{https://docs.gunicorn.org}
+\bibitem{scrum} K. Schwaber, J. Sutherland. \emph{The Scrum Guide}. \url{https://scrumguides.org}
+\end{thebibliography}
+\end{document}

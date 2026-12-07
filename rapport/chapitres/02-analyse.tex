@@ -1,0 +1,107 @@
+\chapter{Analyse du besoin et spécifications}\label{chap:analyse}
+
+\section{Identification des acteurs}
+L'application distingue quatre rôles fonctionnels clairs, dont les permissions sont vérifiées à chaque requête par le serveur :
+
+\begin{description}[leftmargin=!,labelwidth=3.6cm,font=\bfseries]
+  \item[Visiteur] Utilisateur non authentifié. Il accède uniquement à la page d'accueil de présentation et aux écrans d'inscription ou de connexion ; aucune donnée de club ou de match n'est exposée avant authentification.
+  \item[Joueur] Compte de rôle \code{player}. Il parcourt les clubs, filtre les terrains, réserve et paie en ligne, annule avec remboursement, rejoint des matchs, consulte les notifications, publie des avis sur les clubs visités et note ses partenaires.
+  \item[Organisateur de match] Tout joueur ayant réservé un créneau (ou ouvert une réservation existante) en match communautaire. Il reçoit les demandes de participation et tranche (accepter ou refuser) après examen du profil public et du rating du demandeur.
+  \item[Administrateur] Compte de rôle \code{admin}. Il pilote les clubs, terrains, réservations, paiements en ligne, comptes et statistiques. Par séparation stricte des responsabilités, un administrateur ne peut pas réserver ni participer à un match (réponse \code{403}), et le changement de rôle Admin/Joueur en un clic est bloqué côté API (\code{403}).
+\end{description}
+
+\section{Besoins fonctionnels et non fonctionnels}
+Le tableau~\ref{tab:besoins} synthétise les fonctionnalités attendues par acteur, tandis que le tableau~\ref{tab:nfr} récapitule les exigences non fonctionnelles chiffrées du cahier des charges.
+
+\begin{table}[htbp]
+\centering
+\caption{Synthèse des besoins fonctionnels par acteur.}\label{tab:besoins}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Acteur} & \textbf{Besoins fonctionnels}\\
+\midrule
+Visiteur & Consulter la présentation de la plateforme, créer un compte joueur (\code{POST /api/auth/register}) ou se connecter (\code{POST /api/auth/login}).\\
+\addlinespace
+Joueur & Filtrer les clubs (zone, surface indoor/outdoor, favoris, note, prix), consulter les créneaux libres par date et durée, réserver et payer par carte (avec code promo et reçu), annuler avec remboursement automatique, demander à rejoindre un match avec message, discuter dans le lobby du match, évaluer ses coéquipiers après la partie, consulter le classement et laisser un avis vérifié sur un club.\\
+\addlinespace
+Organisateur & Recevoir une notification instantanée (\code{match_request}) à chaque candidature, consulter le profil public sans fuite d'e-mail/téléphone, accepter ou refuser la demande.\\
+\addlinespace
+Administrateur & Suivre les indicateurs KPI (réservations, chiffre d'affaires encaissé et remboursé, graphique 7/30 jours), créer/modifier clubs et terrains, suspendre/réactiver un compte, annuler une réservation, rembourser une transaction et exporter les données en CSV.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Objectifs non fonctionnels chiffrés.}\label{tab:nfr}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.1cm}p{3.4cm}Y@{}}
+\toprule
+\textbf{Critère} & \textbf{Objectif chiffré} & \textbf{Réalisation technique}\\
+\midrule
+Intégrité des créneaux & \textbf{0 double réservation} sur 50 requêtes parallèles & Verrou \code{SELECT ... FOR UPDATE} + isolation MySQL \code{READ COMMITTED}\\
+Disponibilité applicative & \textbf{0 coupure} sur perte d'une instance & ALB multi-AZ + App ASG (\code{min=2}) + \code{/health} bloqué en \code{503} pendant le boot\\
+Temps de reprise (RTO) & \textbf{< 8 min} (EC2) et \textbf{< 2 min} (RDS) & Auto Scaling App \& NAT + bascule RDS Multi-AZ Standby\\
+Charge & \textbf{< 1 \% d'erreur 5xx} à 50--90 req/s & Nginx + Gunicorn (2 workers × 4 threads) + scaling CPU à 60\,\%\\
+Sécurité & \textbf{0 secret dans Git}, 0 SSH \code{0.0.0.0/0} & Bastion \code{/32} SSH \code{-A}, IMDSv2 obligatoire, chiffrement S3/RDS/EBS\\
+Maîtrise du budget & \textbf{~0,13 \$/h} actif, \textbf{0,00 \$/h} arrêté & Instances \code{t3.micro}, ASG NAT (-77\,\% vs NAT GW), VPCE S3 gratuit, \code{destroy.sh}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Modélisation UML}
+La figure~\ref{fig:cas-usage} illustre les interactions des quatre acteurs avec le système PadelBook, et la figure~\ref{fig:seq-resa} détaille la séquence d'une réservation sécurisée face à la concurrence.
+
+\figurePH{cas-usage}{Diagramme de cas d'utilisation global de PadelBook.}{fig:cas-usage}{Acteurs : Visiteur, Joueur, Organisateur, Administrateur. Cas d'utilisation : S'inscrire, S'authentifier, Explorer et filtrer les clubs, Réserver et payer en ligne, Annuler, Proposer un match, Demander à rejoindre, Valider une demande, Évaluer un joueur, Administrer clubs et paiements.}
+
+\figurePH{sequence-reservation}{Diagramme de séquence : réservation, verrouillage atomique et paiement en ligne.}{fig:seq-resa}{Joueur -> Frontend -> API Flask -> DB MySQL : @player\_required, SELECT Court FOR UPDATE, vérification horaires, SELECT Reservation FOR UPDATE, validation carte (Luhn + promo), INSERT Reservation + Payment + Notification, COMMIT -> Réponse 201 + Reçu.}
+
+\section{Règles métier principales}
+Toutes les règles suivantes sont appliquées côté serveur dans \code{config.py} et dans la couche \code{services/} afin de ne jamais dépendre de la seule validation navigateur :
+
+\begin{table}[htbp]
+\centering
+\caption{Règles métier appliquées par le backend.}\label{tab:regles}
+\small
+\begin{tabularx}{\linewidth}{@{}p{4.0cm}Y@{}}
+\toprule
+\textbf{Domaine} & \textbf{Règle appliquée}\\
+\midrule
+Créneaux horaires & Durées autorisées : 60, 90 ou 120 minutes ; pas de départ de 30 minutes ; fuseau \code{Africa/Tunis} ; créneaux passés interdits ; fermeture à \code{00:00} traitée comme minuit du lendemain.\\
+Paiement en ligne & Paiement sur place refusé (\code{cash_disabled}, HTTP 422) ; toute réservation sans carte valide échoue (\code{payment_required}, HTTP 402). Codes promo : \code{PADEL10} (-10\,\%), \code{PADEL20} (-20\,\%), \code{BIENVENUE} (-5 TND), montant plancher à 1 TND.\\
+Match communautaire & Lié à une réservation confirmée de 90 minutes, 4 joueurs acceptés au maximum ; annuler la réservation annule le match, rembourse le paiement et notifie les inscrits.\\
+Évaluation \& avis clubs & Note de 1 à 5 étoiles après la fin effective du match (une seule par paire et par match) ; avis sur un club réservé aux joueurs ayant déjà une réservation confirmée dans ce club.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Modèle relationnel de données}
+La base MySQL~8 (reproduite à l'identique sous SQLite pour les tests) comprend \textbf{13 tables} gérées exclusivement par migrations Alembic (tableau~\ref{tab:tables} et figure~\ref{fig:er}). Des contraintes d'intégrité sont portées directement par le schéma SQL : unicité de l'e-mail, contrainte \code{CHECK (end_at > start_at)} sur les réservations, unicité du paiement par réservation et unicité du couple (match, joueur) dans \code{match_participants}.
+
+\begin{table}[htbp]
+\centering
+\caption{Les 13 tables de la base de données PadelBook.}\label{tab:tables}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Table} & \textbf{Rôle}\\
+\midrule
+\code{roles} & Rôles système : \code{player} et \code{admin}.\\
+\code{users} & Comptes utilisateurs : identité, e-mail unique, mot de passe haché, niveau, \code{skill_rating}, \code{rating_count}, \code{rating_sum}, statut.\\
+\code{clubs} & Clubs partenaires : nom, zone, adresse, horaires d'ouverture, tarif de base, équipements, statut.\\
+\code{courts} & Terrains rattachés à un club : nom, surface (\code{indoor} / \code{outdoor}), tarif propre éventuel, statut.\\
+\code{club_reviews} & Notes vérifiées (1 à 5) et commentaires laissés sur un club.\\
+\code{reservations} & Créneaux réservés : utilisateur, terrain, \code{start_at}, \code{end_at}, \code{total_price}, statut (\code{confirmed} / \code{cancelled}).\\
+\code{payments} & Transactions carte en ligne : montant, remise, code promo, marque, 4 derniers chiffres, statut (\code{paid} / \code{refunded} / \code{cancelled}).\\
+\code{matches} & Matchs ouverts associés à une réservation de 90 min : nom, description, niveau visé, capacité (4), statut.\\
+\code{match_participants} & Demandes et participations (\code{pending}, \code{accepted}, \code{rejected}) avec message de candidature.\\
+\code{match_ratings} & Évaluations post-match : score (1..5), impression (\code{fair_play}, \code{great_partner}, etc.), commentaire.\\
+\code{match_comments} & Messages du lobby de discussion d'un match.\\
+\code{notifications} & Notifications horodatées (type, titre, lien cible, état lu/non lu).\\
+\code{token_blocklist} & Identifiants (\code{jti}) des jetons JWT révoqués à la déconnexion.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\figurePH{modele-donnees}{Diagramme entité-association / modèle de données (13 tables).}{fig:er}{Modèle relationnel complet montrant les 13 tables, clés primaires, clés étrangères et cardinalités.}

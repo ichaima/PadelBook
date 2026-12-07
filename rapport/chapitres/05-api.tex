@@ -1,0 +1,38 @@
+\chapter{Conception de l'API REST}\label{chap:api}
+
+L'API REST compte 56 routes organisées en 8 blueprints sous le préfixe \code{/api}. Toutes les réponses (y compris les erreurs 404 ou 500) utilisent le format JSON. À l'exception de \code{/api/health}, \code{/api/auth/register}, \code{/api/auth/login} et \code{/api/auth/refresh}, chaque appel exige un en-tête \code{Authorization: Bearer <token>}.
+
+\begin{table}[htbp]
+\centering
+\caption{Inventaire structuré des endpoints de l'API PadelBook.}\label{tab:routes}
+\small
+\begin{tabularx}{\linewidth}{@{}lYr@{}}
+\toprule
+\textbf{Domaine} & \textbf{Routes principales} & \textbf{Accès}\\
+\midrule
+Santé & \code{GET /api/health} & Public\\
+Authentification (6) & \code{POST /auth/register}, \code{/auth/login}, \code{/auth/refresh}, \code{/auth/logout}, \code{/auth/change-password} ; \code{GET /auth/me} & Public / JWT\\
+Clubs \& Terrains (6) & \code{GET /clubs}, \code{/clubs/:id}, \code{/courts}, \code{/courts/:id}, \code{/courts/:id/availability} ; \code{POST /clubs/:id/reviews} & Connecté\\
+Réservations (4) & \code{GET /reservations}, \code{/reservations/:id} ; \code{POST /reservations} ; \code{DELETE /reservations/:id} & Joueur\\
+Paiements (4) & \code{GET /payments}, \code{/payments/:id} ; \code{POST /payments}, \code{/payments/validate-promo} & Joueur\\
+Matchs (10) & \code{GET /matches}, \code{/matches/mine}, \code{/matches/:id/comments} ; \code{POST /matches}, \code{.../join}, \code{.../accept}, \code{.../reject}, \code{.../rate}, \code{.../comments} ; \code{DELETE .../join} & Joueur\\
+Utilisateurs (5) & \code{GET /users/me}, \code{/users/leaderboard}, \code{/users/:id} ; \code{PUT /users/me}, \code{/users/me/password} & Connecté\\
+Notifications (3) & \code{GET /notifications} ; \code{PATCH /notifications/:id/read} ; \code{POST /notifications/read-all} & Connecté\\
+Administration (17) & Statistiques KPI, gestion clubs/terrains/comptes (changement de rôle interdit \code{403}), réservations, paiements, remboursements, exports CSV & Admin\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Sémantique des codes de retour HTTP}
+L'API respecte strictement la convention HTTP : \code{200} pour une lecture/mise à jour, \code{201} pour une création, \code{401} si le jeton est absent, expiré ou révoqué, \code{402} si la réservation n'inclut pas de paiement en ligne valide, \code{403} pour un rôle insuffisant ou un compte suspendu, \code{404} si la ressource n'existe pas ou appartient à un autre joueur, \code{409} en cas de conflit (créneau pris, match complet, double évaluation), et \code{422} en cas d'erreur de validation ou de tentative de paiement sur place.
+
+\begin{lstlisting}[language={},caption={Exemple d'échange : candidature à un match puis acceptation.}]
+POST /api/matches/12/join
+Authorization: Bearer eyJhbGciOi...
+{ "message": "Disponible des 18h30, je joue cote droit." }
+
+-> 201 Created
+{ "id": 12, "name": "Match Soiree", "status": "open",
+  "my_status": "pending", "spots_left": 1,
+  "players": [ { "id": 3, "full_name": "Joueur Demo", "skill_rating": 3.9 } ] }
+\end{lstlisting}

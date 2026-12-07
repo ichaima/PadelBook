@@ -1,0 +1,17 @@
+\chapter*{Conclusion générale et perspectives}
+\addcontentsline{toc}{chapter}{Conclusion générale et perspectives}
+\markboth{Conclusion}{Conclusion}
+
+Ce projet nous a permis de mener de bout en bout la réalisation de \textbf{PadelBook}, de l'analyse des besoins en méthodologie Scrum jusqu'au déploiement automatisé sur AWS Academy Learner Lab.
+
+Sur le plan applicatif, l'application offre une expérience fluide et cohérente aux joueurs comme aux administrateurs : filtrage multi-critères des clubs, réservation avec paiement en ligne obligatoire, matchmaking par demandes et notifications, notation accumulée par moyenne bayésienne et séparation stricte des rôles. La confrontation aux tests concurrentiels sur une vraie base MySQL RDS nous a également amenées à diagnostiquer et corriger un subtil problème d'isolation \code{REPEATABLE READ}, garantissant désormais l'unicité absolue des réservations.
+
+Sur le plan Cloud et DevOps, toute l'infrastructure est reproductible en une commande grâce à Terraform et nos scripts Bash/Python : segmentation VPC sur deux zones, bastion SSH avec transfert d'agent (\code{ssh -A}), groupes Auto Scaling applicatif et NAT, VPC Endpoint S3 gratuit, base RDS Multi-AZ avec sauvegarde par snapshot, 5 alarmes CloudWatch incluant le suivi budgétaire, et outil Boto3 d'audit de conformité et de coûts. Cette discipline nous permet d'exploiter une architecture résiliente tout en maîtrisant l'enveloppe de 50~\$.
+
+\section*{Perspectives d'évolution}
+Plusieurs améliorations s'inscrivent naturellement dans la continuité de ce travail :
+\begin{itemize}
+  \item \textbf{Sécurité transport et secrets :} raccorder un nom de domaine avec certificat ACM sur un écouteur HTTPS (port 443) et migrer \code{secrets/db.env} vers AWS Secrets Manager avec rotation automatique et des rôles IAM dédiés par service.
+  \item \textbf{Authentification & Paiement réel :} remplacer le stockage des jetons JWT dans \code{localStorage} par des cookies \code{HttpOnly} et connecter un prestataire de paiement réel (Stripe ou Konnect) via la couche \code{payment_service}.
+  \item \textbf{Chaîne CI/CD :} ajouter un workflow GitHub Actions exécutant automatiquement les 23 tests \code{pytest}, l'audit syntaxique des scripts et \code{terraform validate} à chaque Pull Request.
+\end{itemize}

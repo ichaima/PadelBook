@@ -1,0 +1,33 @@
+\chapter{Stratégie de tests et qualité logicielle}\label{chap:tests}
+
+\section{Suite de tests automatisés du backend (\code{pytest})}
+Le dossier \code{PadelBook-Backend/backend/tests/test_api.py} contient \textbf{23 tests automatisés} exécutés via \code{pytest} sur une base SQLite en mémoire réinitialisée à chaque test par les fixtures de \code{conftest.py}. L'ensemble des 23 tests passe en 18 secondes après nos dernières modifications (tableau~\ref{tab:tests}).
+
+\begin{table}[htbp]
+\centering
+\caption{Couverture des 23 tests automatisés (\code{pytest}).}\label{tab:tests}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Domaine} & \textbf{Scénarios vérifiés automatiquement}\\
+\midrule
+Comptes \& Sécurité & Inscription forcée à \code{player}, rejet des e-mails en doublon, connexion, JSON invalide, \code{refresh}, \code{logout} révoquant le jeton, changement de mot de passe.\\
+Clubs \& Filtres & Filtrage par zone, recherche, filtre de surface \code{indoor}/\code{outdoor}, tris par prix/note, calcul des créneaux libres et fermeture après minuit.\\
+Réservations & Réservation complète avec paiement en ligne, rejet sans paiement (\code{402}) ou en espèces (\code{422}), \textbf{concurrence multi-threads sur le même créneau (1 seul succès)}, annulation et remboursement.\\
+Paiements & Validation Luhn/expiration/CVC, codes promo, remboursement admin, vue financière.\\
+Matchs & Candidature (\code{pending}), notification organisateur, profil public sans e-mail/téléphone, acceptation/refus, \textbf{acceptations concurrentes plafonnées à 4 joueurs}, création depuis une réservation confirmée.\\
+Évaluations \& Bonus & Calcul bayésien du rating après match, notification, avis vérifiés de club, lobby chat, classement.\\
+Administration & Blocage \code{403} pour un joueur et sur changement de rôle, CRUD clubs/terrains, statistiques, exports CSV.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Validation sur l'infrastructure AWS}
+Les tests unitaires ne suffisant pas à prouver le comportement réseau, TLS/proxy, Multi-AZ ou Auto Scaling, nous avons complété la suite par des scripts de test réels exécutés contre l'ALB sur AWS :
+\begin{itemize}
+  \item \code{scripts/verifier.sh} : vérifie la santé ALB (\code{/health -> 200}), la répartition multi-AZ via les en-têtes \code{X-Instance-Id} et \code{X-Availability-Zone}, la route NAT dynamique, le statut RDS Multi-AZ et l'audit de conformité Boto3 ;
+  \item \code{scripts/test-api.sh} : exécute 15 vérifications API bout en bout via l'ALB (inscription, JWT, clubs, matchs, classement, notifications, promo, rejet \code{402}, révocation) ;
+  \item \code{scripts/charge-reservations.sh} : lance 50 réservations parallèles sur un même créneau (cible : $1 \times 201$ et $49 \times 409$) ;
+  \item \code{scripts/charge.py} et \code{scripts/test-autoscaling.sh} : génèrent un trafic HTTP soutenu multi-endpoints pour observer le passage de 2 à 3 serveurs ;
+  \item \code{scripts/test-standby.sh} et \code{scripts/restaurer.sh} : provoquent les bascules NAT ASG, RDS Multi-AZ, App ASG et testent la restauration de snapshot RDS.
+\end{itemize}

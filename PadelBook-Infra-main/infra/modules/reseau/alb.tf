@@ -127,6 +127,7 @@ resource "aws_autoscaling_group" "app" {
     aws_autoscaling_group.nat,
     aws_cloudwatch_log_group.nginx,
     aws_cloudwatch_log_group.api,
+    aws_cloudwatch_log_group.system,
   ]
 }
 
@@ -144,7 +145,7 @@ resource "aws_autoscaling_policy" "cpu" {
   }
 }
 
-# Groupes de journaux CloudWatch pour nginx et l API (crees AVANT les serveurs)
+# Groupes de journaux CloudWatch pour nginx, API et systeme (crees AVANT les serveurs)
 resource "aws_cloudwatch_log_group" "nginx" {
   name              = "/padelbook/nginx"
   retention_in_days = 7
@@ -152,5 +153,10 @@ resource "aws_cloudwatch_log_group" "nginx" {
 
 resource "aws_cloudwatch_log_group" "api" {
   name              = "/padelbook/api"
+  retention_in_days = 7
+}
+
+resource "aws_cloudwatch_log_group" "system" {
+  name              = "/padelbook/system"
   retention_in_days = 7
 }

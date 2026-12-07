@@ -1,0 +1,52 @@
+\chapter{Conception et interface du frontend}\label{chap:front}
+
+\section{Architecture modulaire sans framework}
+Le frontend (\code{PadelBook-Frontend/}) repose sur 15 pages HTML, 6 feuilles CSS et une couche JavaScript structurée sans framework lourd ni étape de compilation. Les fichiers sont servis directement par Nginx. L'identité visuelle (version v5) adopte la palette \emph{Athletic Teal \& Midnight Slate} (\code{\#0F766E}, \code{\#0F172A}, accents \code{\#A3E635}), un système centralisé d'icônes vectorielles SVG (\code{js/components/icons.js}) et un favicon dédié (\code{assets/favicon.svg}) visible dans l'onglet en local comme sur AWS.
+
+\begin{table}[htbp]
+\centering
+\caption{Structure du dossier \code{PadelBook-Frontend}.}\label{tab:front}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Dossier} & \textbf{Rôle}\\
+\midrule
+\code{assets/} & Logo vectoriel et favicon SVG (\code{favicon.svg}).\\
+\code{css/} & \code{variables.css}, \code{main.css}, \code{components.css}, \code{auth.css}, \code{dashboard.css}, \code{responsive.css}.\\
+\code{pages/} & Pages publiques (\code{login}, \code{register}) et 6 écrans Joueur (\code{dashboard}, \code{courts}, \code{court-details}, \code{matches}, \code{reservations}, \code{leaderboard}, \code{profile}).\\
+\code{pages/admin/} & 5 écrans d'administration (\code{dashboard}, \code{courts}, \code{reservations}, \code{payments}, \code{users}).\\
+\code{js/config/}, \code{services/} & \code{api.config.js}, client HTTP commun \code{api.js} et services métier par ressource.\\
+\code{js/components/}, \code{pages/} & \code{icons.js}, \code{sidebar.js} (barre supérieure épurée côté Joueur, menu latéral sombre côté Admin, cloche de notifications) et logique par page.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Parcours utilisateur et clarté ergonomique}
+Lors des itérations Scrum, l'interface a été entièrement revue pour gagner en lisibilité :
+\begin{itemize}
+  \item \textbf{Page d'accueil dédiée aux visiteurs (\code{index.html}) :} arrière-plan géométrique animé aux couleurs du padel (lignes de court, raquette stylisée, balle animée) avec accès exclusif aux boutons \emph{Créer un compte} et \emph{Se connecter} — aucune consultation des clubs ou matchs avant authentification.
+  \item \textbf{Séparation Joueur / Administrateur (\code{sidebar.js}) :} côté Joueur, une barre de navigation supérieure légère remplace l'ancienne barre latérale lourde afin de libérer l'espace de lecture ; côté Administrateur, une barre latérale sombre regroupe vue d'ensemble, terrains/créneaux, réservations, paiements en ligne et comptes joueurs.
+  \item \textbf{Client HTTP résilient (\code{api.js}) :} intercepte les codes \code{401}, renouvelle le jeton une seule fois via \code{/api/auth/refresh} même si plusieurs requêtes échouent en parallèle, puis rejoue la requête automatiquement.
+\end{itemize}
+
+\figurePH{ui-accueil}{Page d'accueil PadelBook (thème Athletic Teal \& Slate, décor animé).}{fig:ui-accueil}{Capture d'écran de index.html montrant le logo PadelBook, l'illustration padel à gauche, l'encadré de présentation et les CTA Créer un compte / Se connecter.}
+
+\section{Écrans principaux et filtrage}
+\subsection{Exploration des terrains et réservation}
+La page \code{courts.html} (\code{courts-list.js}) permet de filtrer instantanément les clubs sans sensibilité aux accents par recherche textuelle, zone géographique, surface (\code{Indoor} / \code{Outdoor}), puces rapides (\emph{Bon prix $\le 38$ TND}, \emph{Mieux notés $4\star+$}, \emph{Mes favoris}) et tri dynamique. Un correctif CSS essentiel (\code{[hidden] \{ display: none !important; \}}) a résolu le masquage des cartes en grille Flexbox.
+
+Sur \code{court-details.html}, la sélection du terrain, de la date et de la durée affiche les créneaux disponibles en pastilles cliquables. La soumission ouvre la modale de paiement en ligne (aperçu de carte dynamique, code promo vérifié en direct par \code{/payments/validate-promo}, puis génération du reçu numérique). Une case à cocher permet d'ouvrir directement le créneau en match communautaire.
+
+\figurePH{ui-reservation}{Fiche club, sélection de créneau et fenêtre de paiement en ligne.}{fig:ui-resa}{Capture d'écran de court-details.html avec les créneaux disponibles et la modale de paiement par carte.}
+
+\subsection{Matchs, notifications, profil et administration}
+La page \code{matches.html} propose trois onglets (\emph{Matchs ouverts}, \emph{Mes matchs \& demandes}, \emph{Matchs passés · À évaluer}). L'organisateur y voit les candidatures en attente, ouvre en un clic la fiche publique du demandeur (\code{PBUI.openPlayerProfile}) puis accepte ou refuse. Les matchs terminés proposent le sélecteur d'étoiles et d'impression pour noter ses coéquipiers. L'espace administrateur (\code{pages/admin/}) affiche les graphiques d'activité, les encaissements et remboursements par carte, et retire tout bouton dangereux de bascule de rôle Admin/Joueur en un clic.
+
+\figurePH{ui-matchs}{Gestion des matchs, demandes en attente et consultation du profil public.}{fig:ui-matchs}{Capture de matches.html montrant une demande en attente, les boutons Accepter/Refuser et la modale de profil joueur.}
+
+\figurePH{ui-classement}{Classement communautaire des joueurs (podium et tableau filtrable).}{fig:ui-classement}{Capture de leaderboard.html montrant le podium et le classement par note accumulée.}
+
+\figurePH{ui-admin}{Tableau de bord Administrateur et suivi des paiements en ligne.}{fig:ui-admin}{Capture de pages/admin/dashboard.html avec les KPI, les graphiques et le menu latéral sombre.}
+
+\section{Sécurité côté navigateur}
+Chaque texte provenant de l'API passe par la fonction d'échappement \code{PBUI.esc} avant insertion dans le DOM afin d'empêcher les injections XSS. Comme mentionné dans les perspectives, le stockage des jetons JWT dans \code{localStorage} pourrait être remplacé en production par des cookies \code{HttpOnly}.

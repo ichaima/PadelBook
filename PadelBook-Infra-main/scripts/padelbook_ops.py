@@ -36,6 +36,7 @@ def session_clients(region=REGION):
         "rds": sess.client("rds"),
         "s3": sess.client("s3"),
         "cw": sess.client("cloudwatch"),
+        "logs": sess.client("logs"),
     }
 
 
@@ -102,6 +103,8 @@ def run_audit(c):
                 check(f"SG {sg_name} sans ouverture SSH/All 0.0.0.0/0", not open_all, str(cidrs))
                 if "sg-nat" in sg_name and from_p == 22:
                     check("NAT sans regle SSH directe depuis Internet", not cidrs, str(cidrs))
+        if "sg-db" in sg_name:
+            check("SG base RDS sans sortie inutile (egress=0)", len(sg.get("IpPermissionsEgress", [])) == 0)
 
     # 3. Auto Scaling Groups (App >= 2 AZ, NAT >= 1)
     asgs = c["autoscaling"].describe_auto_scaling_groups(
@@ -138,9 +141,12 @@ def run_audit(c):
     except ClientError as exc:
         check(f"Bucket S3 {bucket} conforme", False, str(exc))
 
-    # 6. Alarmes CloudWatch
+    # 6. Alarmes & journaux CloudWatch
     alarms = c["cw"].describe_alarms(AlarmNamePrefix="padelbook-")["MetricAlarms"]
-    check("Alarmes CloudWatch configurees (>= 4)", len(alarms) >= 4, f"{len(alarms)} alarmes trouvees")
+    check("Alarmes CloudWatch configurees (>= 5)", len(alarms) >= 5, f"{len(alarms)} alarmes trouvees")
+    log_groups = {g["logGroupName"] for g in c["logs"].describe_log_groups(logGroupNamePrefix="/padelbook/")["logGroups"]}
+    expected_logs = {"/padelbook/nginx", "/padelbook/api", "/padelbook/system"}
+    check("Journaux applicatifs et systeme centralises", expected_logs.issubset(log_groups), ", ".join(sorted(log_groups)))
 
     print()
     print(f"Bilan audit : {ok_count} OK, {warn_count} avertissement(s), {fail_count} echec(s).")

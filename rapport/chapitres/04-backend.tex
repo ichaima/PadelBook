@@ -1,0 +1,116 @@
+\chapter{Conception détaillée du backend}\label{chap:backend}
+
+Ce chapitre suit le trajet d'une requête dans l'API Flask, puis explique simplement chaque service métier et les mécanismes critiques (verrouillage concurrentiel, paiement en ligne, validation de match et notation bayésienne).
+
+\section{Architecture en couches}
+Le dossier \code{PadelBook-Backend/backend/app/} sépare strictement le transport HTTP de la logique métier (tableau~\ref{tab:couches}). Lorsqu'une règle change (par exemple une remise promo ou la durée d'un match), un seul module est modifié.
+
+\begin{table}[htbp]
+\centering
+\caption{Couches logiques du backend Flask.}\label{tab:couches}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Module} & \textbf{Responsabilité}\\
+\midrule
+\code{routes/} & Blueprints Flask : lisent les paramètres HTTP, appellent un service et renvoient du JSON. Aucune règle métier.\\
+\code{services/} & Cœur applicatif : règles de gestion, calculs, transactions SQL, verrous et notifications.\\
+\code{models.py} & Définition SQLAlchemy des 13 tables et contraintes SQL (\code{UniqueConstraint}, \code{CheckConstraint}).\\
+\code{serializers.py} & Formatage JSON contrôlé : décide précisément quels champs sortent (ex. profil public sans e-mail/téléphone).\\
+\code{validators.py} & Classe \code{Validator} : accumule les erreurs champ par champ avant de lever un seul code \code{422}.\\
+\code{errors.py} & Exception métier \code{AppError} convertie uniformément en JSON.\\
+\code{utils.py} & Heure locale (\code{Africa/Tunis}), décorateurs \code{@authenticated}, \code{@player_required}, \code{@admin_required}.\\
+\code{cli.py} & Commandes \code{flask init-db} et \code{flask seed} (idempotente pour les démarrages ASG).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Trajet d'une requête et configuration MySQL}
+Quand un joueur clique sur « Payer \& Réserver », la requête \code{POST /api/reservations} suit six étapes :
+\begin{enumerate}
+  \item Nginx transmet l'appel à Gunicorn sur \code{127.0.0.1:8000}.
+  \item Le décorateur \code{@player_required} vérifie le jeton JWT, recharge l'utilisateur depuis la base (bloquant immédiatement un compte suspendu) et vérifie le rôle \code{player}.
+  \item La route délègue au service \code{reservation_service.create_reservation}.
+  \item Le service valide les entrées via \code{Validator}, exécute les contrôles sous verrou transactionnel et crée la réservation, le paiement et la notification dans une seule transaction.
+  \item En cas d'erreur métier (créneau pris, paiement refusé), une \code{AppError} renvoie un JSON homogène (\code{\{"error", "message", "details"\}}).
+  \item En cas de succès, \code{reservation_dict} sérialise la réponse avec le code HTTP \code{201}.
+\end{enumerate}
+
+Dans \code{config.py}, le moteur SQLAlchemy pour MySQL active \code{pool_pre_ping=True}, \code{pool_recycle=280} et surtout le niveau d'isolation \code{"isolation_level": "READ COMMITTED"} (SQLite conservant sa configuration par défaut pour les tests). Ce choix s'est révélé décisif lors des tests de concurrence sur RDS (voir section suivante et chapitre~\ref{chap:resultats}).
+
+\section{Authentification, sécurité des comptes et clubs}
+\textbf{Authentification :} à l'inscription (\code{POST /api/auth/register}), le mot de passe (8 caractères minimum) est haché via Werkzeug (\code{generate_password_hash}) et le rôle est forcé à \code{player}. La connexion renvoie un message générique en cas d'échec (\code{invalid_credentials}) afin de ne pas divulguer quels comptes existent. À la déconnexion, l'identifiant \code{jti} du jeton est inséré dans \code{token_blocklist}.
+
+\textbf{Clubs et créneaux :} \code{club_service.list_clubs} filtre les clubs actifs selon le nom, la zone, la surface (\code{indoor}/\code{outdoor}) et les équipements, et trie par recommandation, note ou tarif. La fonction \code{availability} génère les créneaux possibles par pas de 30 minutes et exclut tout créneau passé ou chevauchant une réservation confirmée :
+\begin{lstlisting}[language=Python,caption={Détection de chevauchement horaire (\code{club_service.availability}).}]
+free = bookable and start > now and not any(
+    r.start_at < end and r.end_at > start for r in taken)
+\end{lstlisting}
+
+Les avis de club (\code{POST /api/clubs/<id>/reviews}) sont réservés aux joueurs ayant déjà une réservation confirmée dans le club (sinon \code{403}), à raison d'un seul avis par joueur.
+
+\section{Service de réservation et verrouillage concurrentiel}\label{sec:verrou}
+La fonction \code{reservation_service.book} garantit qu'un même créneau ne peut jamais être attribué deux fois :
+\begin{enumerate}
+  \item \textbf{Verrou exclusif sur le terrain :} lecture du terrain avec \code{SELECT ... FOR UPDATE}. Les requêtes simultanées sur le même terrain attendent la fin de la transaction en cours.
+  \item \textbf{Contrôles métier ordonnés :} statut actif du club/terrain, multiple de 30 minutes, horaire futur, respect des heures d'ouverture (avec gestion de \code{00:00} = minuit).
+  \item \textbf{Contrôle de chevauchement verrouillé :} recherche des réservations confirmées croisant l'intervalle avec \code{.with_for_update()}, levant \code{slot_taken} (HTTP \code{409}) si un conflit existe.
+  \item \textbf{Validation du paiement en ligne} puis écriture atomique (\code{Reservation}, \code{Payment}, \code{Notification}) et \code{commit()}.
+\end{enumerate}
+
+\begin{lstlisting}[language=Python,caption={Double verrouillage sur le terrain et le chevauchement (\code{reservation_service.book}).}]
+court = db.session.execute(
+    select(Court).where(Court.id == court_id).with_for_update()
+).scalar_one_or_none()
+...
+clash = db.session.execute(
+    select(Reservation.id).where(
+        Reservation.court_id == court.id,
+        Reservation.status == "confirmed",
+        Reservation.start_at < end_at,
+        Reservation.end_at > start_at)
+    .with_for_update()).first()
+if clash:
+    raise AppError("slot_taken", "Ce créneau est déjà réservé.", 409)
+\end{lstlisting}
+
+\begin{aretenir}
+Sur MySQL~8 (niveau d'isolation par défaut \code{REPEATABLE READ}), une lecture sans \code{FOR UPDATE} après l'appel de \code{@player_required} relit l'ancien instantané de début de transaction. L'association de \code{READ COMMITTED} dans \code{config.py} et de \code{.with_for_update()} sur la requête de chevauchement élimine totalement ce phénomène, comme vérifié par nos 50 requêtes simultanées sur RDS.
+\end{aretenir}
+
+Lors d'une annulation avant le début du créneau, la réservation passe à \code{cancelled}, le paiement est automatiquement remboursé (\code{refunded}), le match éventuellement rattaché est annulé et les participants sont notifiés.
+
+\section{Paiement en ligne obligatoire}
+Le paiement en espèces est entièrement supprimé (\code{cash_disabled}, HTTP \code{422}). Le service \code{payment_service} contrôle la présence d'un moyen de paiement valide (\code{402} sinon) : algorithme de Luhn sur le numéro de carte, expiration \code{MM/AA} non dépassée, CVC à 3 ou 4 chiffres, détection automatique Visa/Mastercard/Amex et calcul des codes promo (\code{PADEL10}, \code{PADEL20}, \code{BIENVENUE}) avec un minimum facturé de 1 TND. Seuls la marque et les quatre derniers chiffres sont stockés.
+
+\section{Matchmaking, notifications et notation bayésienne}
+\textbf{Demandes de participation :} lorsqu'un joueur rejoint un match ouvert (\code{POST /api/matches/<id>/join}), une ligne \code{match_participants} au statut \code{pending} est enregistrée avec son message facultatif, et l'organisateur reçoit une notification \code{match_request}. Après consultation du profil public du candidat (\code{GET /api/users/<id>}, sans e-mail ni téléphone), l'organisateur accepte ou refuse sous verrou \code{SELECT ... FOR UPDATE} sur le match (empêchant de dépasser 4 joueurs acceptés). Le demandeur est immédiatement notifié (\code{match_accepted} ou \code{match_rejected}). La figure~\ref{fig:seq-match} résume cet enchaînement.
+
+\figurePH{sequence-match}{Diagramme de séquence : demande de match, notification, consultation du profil et validation.}{fig:seq-match}{Joueur B -> API (POST /matches/:id/join) -> match\_participants (pending) -> notification à l'organisateur A -> A consulte le profil public de B -> A accepte ou refuse (FOR UPDATE) -> notification à B.}
+
+\textbf{Notation accumulée après chaque match :} une fois la fin du match dépassée, chaque participant accepté peut noter ses coéquipiers de 1 à 5 avec une impression (\code{fair_play}, \code{great_partner}, \code{competitive}, \code{punctual}, \code{learning}). Pour éviter qu'un premier avis extrême ne fausse la moyenne d'un nouveau joueur, \code{match_service.rate_participant} applique une moyenne pondérée bayésienne arrondie à une décimale et bornée dans $[1{,}0\,;\,5{,}0]$ :
+\[
+\text{skill\_rating} = \frac{3{,}0 \times 2 + \sum \text{scores reçus}}{2 + N}
+\]
+Un débutant commence à $3{,}0$ ; s'il obtient un premier $5/5$, sa note monte prudemment à $3{,}7$, puis converge vers sa moyenne réelle à mesure que $N$ augmente (tableau~\ref{tab:note}). Un chat privé par match (\code{match_comments}) et un classement filtrable (\code{/api/users/leaderboard}) complètent l'expérience communautaire.
+
+\begin{table}[htbp]
+\centering
+\caption{Exemples d'évolution du rating joueur selon la formule bayésienne.}\label{tab:note}
+\small
+\begin{tabular}{@{}lcc@{}}
+\toprule
+\textbf{Historique des notes reçues} & $N$ & \textbf{Note affichée}\\
+\midrule
+Aucune évaluation & 0 & 3,0\\
+5 & 1 & 3,7\\
+5, 5 & 2 & 4,0\\
+5, 5, 4 & 3 & 4,0\\
+5, 5, 4, 5 & 4 & 4,2\\
+2 & 1 & 2,7\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Migrations Alembic et jeu de données initial}
+Le schéma est géré par trois révisions Alembic : création initiale (\code{0a2b3639b399}), demandes de match \& notations (\code{0b3c7d1a8f22}), paiement en ligne, avis clubs \& chat (\code{0c4e9a2b1d55}). La commande \code{flask seed} est idempotente : elle peuple les rôles, les comptes démo, quatre clubs, un match passé évalué et une demande de match en attente sans créer de doublons lors du démarrage parallèle des serveurs AWS.

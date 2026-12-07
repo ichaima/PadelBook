@@ -1,0 +1,54 @@
+\chapter{Annexes}
+
+\section{Lancement complet en local}
+\begin{lstlisting}[language={},caption={Démarrage du backend Flask (PowerShell / Bash).}]
+cd PadelBook-Backend/backend
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+$env:DATABASE_URL = "sqlite:///C:/Users/HP/Downloads/PadelBook/PadelBook/PadelBook-Backend/backend/instance/padelbook_local.db"
+.\.venv\Scripts\python.exe -m flask --app run.py db upgrade
+.\.venv\Scripts\python.exe -m flask --app run.py seed
+.\.venv\Scripts\python.exe -m pytest -q        # 23 passed
+.\.venv\Scripts\python.exe run.py               # http://127.0.0.1:5000/api/health
+\end{lstlisting}
+
+\begin{lstlisting}[language={},caption={Démarrage du frontend statique et comptes de démonstration.}]
+cd PadelBook-Frontend
+python -m http.server 5500                      # http://127.0.0.1:5500/index.html
+# Comptes seed : joueur@padelbook.tn / Joueur1234 | admin@padelbook.tn / ChangeMe123!
+\end{lstlisting}
+
+\section{Commandes d'exploitation sur AWS Academy Learner Lab}
+\begin{lstlisting}[language={},caption={Cycle complet d'une séance AWS (Git Bash).}]
+cd PadelBook-Infra-main
+pip install -r scripts/requirements.txt         # installe boto3 (Bonus 9.1)
+
+bash scripts/apply.sh --wait                    # deploie tout + verifier.sh + test-api.sh
+bash scripts/ssh-bastion.sh info                # IP Bastion, NAT ASG, App ASG
+bash scripts/test-standby.sh all                # bascules NAT ASG, RDS Multi-AZ, App ASG
+bash scripts/test-autoscaling.sh 90 480         # charge HTTP + passage 2 -> 3 instances
+bash scripts/charge-reservations.sh             # 50 reservations paralleles (1x 201 / 49x 409)
+bash scripts/restaurer.sh --create-now          # snapshot + restauration RDS temporaire
+bash scripts/demo-alarme.sh nginx               # declenche alarme cible non saine en direct
+bash scripts/demo-alarme.sh cpu                 # declenche alarme CPU > 70 % en direct
+bash scripts/check-secrets.sh --aws             # audit secrets Git + S3 + EC2
+python scripts/padelbook_ops.py audit           # audit de conformite Boto3
+python scripts/padelbook_ops.py cost-report     # rapport cout horaire Boto3
+bash scripts/deploy.sh                          # mise a jour applicative sans coupure
+bash scripts/destroy.sh                         # snapshot manuel + destruction (0 $/h)
+bash scripts/budget-status.sh                   # verification finale 0 ressource facturee
+\end{lstlisting}
+
+\section{Glossaire}
+\begin{description}[leftmargin=!,labelwidth=3.3cm,font=\bfseries]
+  \item[ALB] Application Load Balancer : répartiteur de charge HTTP de niveau 7.
+  \item[ASG] Auto Scaling Group : maintient le nombre d'instances et remplace celles en panne.
+  \item[Bastion] Serveur d'entrée unique en sous-réseau public pour rebondir en SSH (\code{-A}) vers les serveurs privés.
+  \item[Boto3] SDK officiel AWS pour Python permettant d'automatiser l'audit et le suivi des ressources.
+  \item[IaC] Infrastructure as Code : description déclarative et versionnée de l'infrastructure (Terraform).
+  \item[IMDSv2] Service de métadonnées EC2 sécurisé par jeton de session obligatoire.
+  \item[JWT] JSON Web Token : jeton signé transportant l'identité et le rôle du client.
+  \item[Multi-AZ] Réplication synchrone d'une base RDS sur deux zones de disponibilité avec bascule automatique.
+  \item[NAT ASG] Instance de traduction d'adresses réseau placée dans un groupe Auto Scaling pour éviter tout point de défaillance unique.
+  \item[VPCE S3] Point de terminaison VPC Gateway permettant aux instances privées d'accéder à S3 sans traverser Internet.
+\end{description}

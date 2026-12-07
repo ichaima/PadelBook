@@ -1,0 +1,60 @@
+\chapter{Architecture et organisation du projet}\label{chap:archi}
+
+\section{Vue d'ensemble applicative}
+PadelBook suit une architecture logicielle en trois niveaux. Le navigateur exécute les pages HTML/CSS/JavaScript et interroge l'API REST. Un serveur web \textbf{Nginx} distribue les fichiers statiques du frontend et transmet les appels \code{/api/} ainsi que \code{/health} vers \textbf{Gunicorn} (port local 8000), qui fait tourner l'application Flask reliée à MySQL.
+
+\figurePH{architecture-applicative}{Architecture applicative : navigateur, Nginx, API Flask et base MySQL.}{fig:archi-app}{Schéma en 3 niveaux : Navigateur (HTML/CSS/JS + JWT) -> ALB/Nginx (fichiers statiques + reverse proxy /api) -> Gunicorn + Flask -> MySQL (RDS Multi-AZ).}
+
+Cette séparation élimine les problèmes de CORS en production : sur AWS, le navigateur dialogue uniquement avec l'ALB sur la même origine (\code{/api}). En développement local, lorsque le frontend tourne sur un port statique (\code{5500} ou \code{8000}) et Flask sur \code{5000}, le fichier \code{js/config/api.config.js} bascule automatiquement vers \code{http://127.0.0.1:5000/api} (autorisé par \code{CORS_ORIGINS} dans \code{config.py}).
+
+\section{Choix technologiques}
+Le tableau~\ref{tab:techno} résume les briques retenues et la raison pratique de chaque choix.
+
+\begin{table}[htbp]
+\centering
+\caption{Technologies retenues et justification.}\label{tab:techno}
+\small
+\begin{tabularx}{\linewidth}{@{}lY@{}}
+\toprule
+\textbf{Technologie} & \textbf{Justification}\\
+\midrule
+Python 3.12 + Flask & Micro-framework clair et modulaire : chaque route délègue la logique métier à un service dédié, ce qui facilite la lecture et les tests.\\
+SQLAlchemy 2 & ORM typé permettant d'écrire des requêtes portables entre SQLite (tests) et MySQL~8 (AWS RDS), tout en autorisant \code{.with_for_update()}.\\
+Alembic (Flask-Migrate) & Versionne le schéma SQL : toute reconstruction de zéro recrée les 13 tables à l'identique.\\
+MySQL 8 (RDS Multi-AZ) & Moteur transactionnel InnoDB avec verrous de ligne (\code{FOR UPDATE}) indispensables contre la double réservation.\\
+JWT (Flask-JWT-Extended) & Authentification sans session serveur avec jeton d'accès (12 h), rafraîchissement (30 j) et liste de révocation (\code{token_blocklist}).\\
+HTML5 / CSS3 / JS natif & Zéro étape de build ou dépendance Node en production : le dossier frontend est servi directement par Nginx.\\
+Gunicorn + Nginx & Gunicorn exécute l'API WSGI en multi-processus ; Nginx gère la compression gzip, les fichiers statiques et les en-têtes d'observabilité.\\
+Terraform (IaC) & Décrit l'intégralité du réseau, des instances, de la base et des alarmes en code reproductible.\\
+Bash + Python Boto3 & Scripts d'automatisation du cycle de vie (\code{apply}, \code{deploy}, \code{destroy}), tests de charge/panne et audit de conformité Boto3 (§9.1).\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Organisation du dépôt GitHub}
+Le dépôt Git (\url{\repogit}) regroupe l'ensemble du projet dans une structure claire en quatre blocs principaux :
+
+\begin{lstlisting}[language={},caption={Arborescence principale du dépôt GitHub PadelBook.},label={lst:arbo}]
+PadelBook/
+|-- PadelBook-Backend/backend/   API REST Flask
+|   |-- app/                     models.py, routes/, services/, serializers.py, validators.py, utils.py
+|   |-- migrations/versions/     3 migrations Alembic
+|   |-- tests/                   23 tests automatises pytest
+|   |-- config.py, run.py, requirements.txt, .env.example
+|-- PadelBook-Frontend/          Interface Web (15 pages HTML, CSS v5, JS modulaire)
+|   |-- assets/favicon.svg       Logo SVG de l'onglet et marque
+|   |-- pages/ (+ pages/admin/)  Espace Joueur et Espace Administrateur
+|   |-- js/config, services/, components/, pages/
+|   |-- css/                     variables.css, main.css, components.css, auth.css, dashboard.css, responsive.css
+|-- PadelBook-Infra-main/        Infrastructure AWS & Exploitation
+|   |-- infra/                   Terraform : racine + modules reseau, donnees, stockage, supervision
+|   |-- scripts/                 apply, deploy, destroy, restaurer, test-standby, test-autoscaling, ssh-bastion, padelbook_ops.py (Boto3)
+|   |-- docs/                    fiche-l1.md, dossier-architecture.md, securite.md, rapport-couts.md, runbook-depannage.md, resultats-l7.md
+|-- rapport/                     Sources LaTeX Overleaf de ce rapport
+|-- README.md, .gitignore        Documentation d'accueil et protection contre les secrets
+\end{lstlisting}
+
+\subsection{Protection des secrets et environnements}
+Le fichier \code{.gitignore} racine exclut systématiquement les environnements virtuels (\code{.venv/}), les bases locales (\code{*.db}), les fichiers \code{.env}, les états Terraform (\code{*.tfstate*}), le fichier \code{infra/backend.hcl}, les clés SSH (\code{*.pem}) et les archives temporaires (\code{*.tar.gz}).
+
+En local, le backend utilise SQLite ou MySQL via \code{.env} ; sur AWS, le script \code{apply.sh} génère aléatoirement les clés Flask/JWT et le mot de passe RDS, chiffre le tout dans \code{s3://padelbook-app-<compte>/secrets/db.env}, et les serveurs EC2 le récupèrent au démarrage via leur profil IAM (\code{LabInstanceProfile}).

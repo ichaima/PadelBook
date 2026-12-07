@@ -59,9 +59,32 @@ SH
    ssh ec2-user@<IP_PRIVEE> -> rebondir via votre ssh-agent local
 ====================================================================
 MOTD
+
+    # Remonter les journaux systeme et SSH du Bastion dans CloudWatch (/padelbook/system)
+    for i in $(seq 1 10); do
+      dnf install -y rsyslog amazon-cloudwatch-agent && break || sleep 10
+    done
+    systemctl enable --now rsyslog
+    touch /var/log/messages /var/log/secure
+    cat > /opt/aws/amazon-cloudwatch-agent/etc/config.json <<'JSON'
+{
+  "logs": {
+    "logs_collected": {
+      "files": {
+        "collect_list": [
+          {"file_path": "/var/log/messages", "log_group_name": "/padelbook/system", "log_stream_name": "bastion/{instance_id}/messages"},
+          {"file_path": "/var/log/secure", "log_group_name": "/padelbook/system", "log_stream_name": "bastion/{instance_id}/secure"}
+        ]
+      }
+    }
+  }
+}
+JSON
+    /opt/aws/amazon-cloudwatch-agent/bin/amazon-cloudwatch-agent-ctl -a fetch-config -m ec2 -s -c file:/opt/aws/amazon-cloudwatch-agent/etc/config.json
   EOF
 
   user_data_replace_on_change = true
+  depends_on                  = [aws_cloudwatch_log_group.system]
 
   tags = { Name = "padelbook-bastion" }
 }

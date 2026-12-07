@@ -1,39 +1,45 @@
-# Sécurité de l'infrastructure PadelBook (L6)
+# Sécurité & Durcissement de l'infrastructure PadelBook (L6)
 
-Cette liste décrit uniquement les mesures réellement implémentées dans le code Terraform (`infra/`) et applicatif.
+Cette fiche synthétise uniquement les contrôles réellement présents dans le code Terraform (`infra/`), les scripts et l'application.
 
-## 1. Réseau & Cloisonnement
-- **Architecture 3 tiers multi-AZ** : ALB et Bastion en sous-réseaux publics, serveurs applicatifs en sous-réseaux privés `app`, RDS MySQL en sous-réseaux privés `data` (sans route Internet).
-- **Une seule entrée applicative Internet** : le port `80` de l'ALB (`sg-alb`). Les serveurs applicatifs (`sg-app`) n'acceptent le HTTP que depuis `sg-alb`.
-- **Bastion public dédié + SSH Agent Forwarding (`-A`)** : seul `sg-bastion` accepte le port `22`, strictement limité à votre IP `/32` (`var.admin_cidrs`). `sg-app` n'accepte le SSH que depuis `sg-bastion`, et `sg-nat` n'expose aucun port SSH public. La clé `.pem` reste en mémoire locale dans `ssh-agent` et n'est jamais copiée sur le Bastion.
-- **Sortie Internet & S3 privée** :
-  - **ASG NAT (`padelbook-nat-asg`)** pour le trafic sortant des EC2 privées avec auto-réparation et `replace-route` dynamique.
-  - **VPC Endpoint Gateway S3** (`padelbook-vpce-s3`) : les téléchargements d'archives et de secrets depuis S3 transitent en privé sur le réseau AWS sans traverser Internet.
-- **Base de données isolée** : `publicly_accessible = false`, `sg-db` n'accepte le port `3306` que depuis `sg-app`.
+## 1. Journalisation centralisée (Applicative & Système)
 
-## 2. Données & Secrets
-- **Chiffrement au repos** : RDS chiffrée (`storage_encrypted = true`), volumes EBS tous chiffrés (`encrypted = true`), bucket S3 chiffré AES-256 (`SSEAlgorithm = AES256`).
-- **Sauvegardes & Restauration** : sauvegarde automatique RDS (1 jour), mode **Multi-AZ Standby** (`db_multi_az = true`), snapshot manuel systématique avant destruction (`destroy.sh`), et restauration vérifiée (`restaurer.sh`, `apply.sh --from-snapshot`).
-- **Bucket S3 applicatif durci** : `Block Public Access` complet (4 drapeaux à `true`) + versioning activé.
-- **Gestion des secrets** : mot de passe RDS généré aléatoirement par Terraform (`random_password`), stocké dans `s3://padelbook-app-<compte>/secrets/db.env` (chiffrement SSE-S3), récupéré au démarrage via `LabInstanceProfile` avec `set +x` (aucun secret dans Git ni dans les logs).
+L'agent CloudWatch (`amazon-cloudwatch-agent`) et `rsyslog` sont installés et configurés automatiquement par Terraform sur les instances App (`user_data.sh.tftpl`) et le Bastion (`bastion.tf`) :
 
-## 3. Serveurs & Application
-- **IMDSv2 obligatoire** (`http_tokens = "required"`, `http_put_response_hop_limit = 1`) sur toutes les instances (App ASG, NAT ASG, Bastion).
-- **Sécurité applicative** :
-  - JWT + révocation de session (`/api/auth/logout`), changement de rôle Admin/Joueur bloqué côté API (`403`) et retiré de l'interface.
-  - Transactions SQL atomiques (`READ COMMITTED` + `SELECT ... FOR UPDATE`) contre la double réservation.
-  - Paiement en ligne obligatoire vérifié côté serveur (`402` si absent, `422` si `on_site`).
+| Groupe de journaux CloudWatch | Flux remontés | Contenu | Rétention |
+|---|---|---|---|
+| `/padelbook/nginx` | `{instance_id}/access`, `{instance_id}/error` | Requêtes HTTP entrantes et erreurs reverse-proxy | 7 jours |
+| `/padelbook/api` | `{instance_id}/api` | Journaux applicatifs Gunicorn et Flask | 7 jours |
+| `/padelbook/system` | `app/{id}/messages`, `app/{id}/secure`, `app/{id}/cloud-init`, `bastion/{id}/messages`, `bastion/{id}/secure` | Journaux système Linux (`rsyslog`), authentifications SSH/sudo et bootstrap `cloud-init` | 7 jours |
 
-## 4. Dépôt Git, IaC & Supervision
-- **Zéro secret dans Git** : `.gitignore` bloque `.env`, `.venv/`, `*.db`, `*.tfstate*`, `backend.hcl`, `*.pem`, `encryption.json`.
-- **État Terraform distant dans S3** avec verrouillage (`use_lockfile = true`).
-- **Supervision centralisée CloudWatch** : tableau de bord `padelbook`, journaux `/padelbook/nginx` et `/padelbook/api` (7 jours), et **5 alarmes** (`cibles-non-saines`, `cpu-eleve`, `nat-cpu-eleve`, `base-espace-faible`, `budget-estime`).
-- **Audit automatisé Boto3** : `python scripts/padelbook_ops.py audit` vérifie en direct la conformité IMDSv2, EBS, SG, RDS, S3 et CloudWatch.
+## 2. Durcissement des Groupes de Sécurité (Revue & Justification)
 
-## 5. Limites connues (Learner Lab) & pistes de production
-| Limite | Raison (Learner Lab) | Évolution production |
-|---|---|---|
-| HTTP (`:80`) uniquement | Pas de domaine ni ACM dans Learner Lab | Certificat ACM + listener HTTPS `443` + redirection HTTP->HTTPS |
-| Rôle IAM partagé (`LabInstanceProfile`) | Création IAM restreinte par Vocareum | Rôles IAM dédiés par service (moindre privilège) |
-| Secrets dans S3 chiffré (`db.env`) | Secrets Manager restreint | AWS Secrets Manager avec rotation automatique |
-| `autoscaling:StartInstanceRefresh` bloqué | Politique SCP Learner Lab | Instance Refresh natif (remplacé ici par `scripts/deploy.sh` zero-downtime) |
+Toutes les ouvertures superflues (notamment `egress 0.0.0.0/0 all traffic` sur la base RDS et sur l'ALB, et l'accès VPC complet sur le NAT) ont été supprimées dans `infra/modules/reseau/security.tf` :
+
+| Groupe | Sens | Protocole / Port | Source ou Destination | Justification |
+|---|---|---|---|---|
+| `sg-alb` | Entrée | TCP `80` | `0.0.0.0/0` | Point d'entrée web public unique (HTTPS non disponible sans domaine en Learner Lab). |
+| `sg-alb` | Sortie | TCP `80` | `10.0.11.0/24`, `10.0.12.0/24` | Transmet uniquement HTTP/`/health` vers les sous-réseaux privés App. |
+| `sg-bastion` | Entrée | TCP `22` | `var.admin_cidrs` (`/32`) | SSH administratif restreint aux IP `/32` validées par Terraform (auto-détectées par `apply.sh`). |
+| `sg-bastion` | Sortie | TCP `22` / `80, 443` | `10.0.0.0/16` (SSH) / `0.0.0.0/0` (API/OS) | Rebond SSH Agent Forwarding (`-A`) vers App/NAT + installation agents & commande `padelbook-hosts`. |
+| `sg-app` | Entrée | TCP `80` | `sg-alb` uniquement | Refuse toute connexion HTTP directe qui contournerait l'ALB. |
+| `sg-app` | Entrée | TCP `22` | `sg-bastion` uniquement | Administration autorisée uniquement par rebond depuis le Bastion. |
+| `sg-app` | Sortie | TCP `3306` | `10.0.21.0/24`, `10.0.22.0/24` | Connexion MySQL restreinte aux sous-réseaux Data. |
+| `sg-app` | Sortie | TCP `80, 443` | `0.0.0.0/0` | Téléchargements S3 (via VPCE), CloudWatch Logs et paquets via NAT. |
+| `sg-db` | Entrée | TCP `3306` | `sg-app` uniquement | Base RDS strictement isolée (`publicly_accessible = false`). |
+| `sg-db` | Sortie | *(aucune)* | *(supprimée)* | Les SG AWS sont stateful : les réponses SQL passent sans `egress`, RDS n'initie aucun trafic sortant. |
+| `sg-nat` | Entrée | Tous / TCP `22` | `10.0.11.0/24`, `10.0.12.0/24` / `sg-bastion` | Relais uniquement pour les sous-réseaux privés App + SSH via Bastion (aucun SSH public). |
+| `sg-nat` | Sortie | TCP `80, 443`, UDP `123` | `0.0.0.0/0` | Trafic Web/API sortant des EC2 privées et synchronisation NTP (ports arbitraires bloqués). |
+
+## 3. Gestion des secrets & vérification Git
+
+- **Zéro secret dans Git** : `.gitignore` bloque `.env`, `.venv/`, `*.db`, `*.tfstate*`, `backend.hcl`, `*.pem`, `credentials`, `encryption.json`. Vérifiable sur tout l'historique via `bash scripts/check-secrets.sh`.
+- **Génération aléatoire à la volée** : `random_password` génère le mot de passe RDS, `SECRET_KEY`, `JWT_SECRET_KEY` et `SEED_ADMIN_PASSWORD` dans Terraform (`infra/main.tf`).
+- **Transport chiffré et droits stricts** : écrits dans `s3://padelbook-app-<compte>/secrets/db.env` (chiffrement SSE-AES256, `BlockPublicAccess` à 4× `true`), récupérés au boot via `LabInstanceProfile` sous `set +x` (masqué des journaux console) et stockés en `/etc/padelbook/db.env` (`chmod 600`).
+- **IMDSv2 obligatoire** (`http_tokens = "required"`) sur App ASG, NAT ASG et Bastion ; aucune clé `.pem` sur le Bastion grâce au SSH Agent Forwarding (`ssh -A`).
+
+## 4. Supervision & Alarmes déclenchables (5 alarmes CloudWatch)
+
+- Dashboard `padelbook` (6 graphes) + 5 alarmes (`padelbook-cibles-non-saines`, `padelbook-cpu-eleve`, `padelbook-nat-cpu-eleve`, `padelbook-base-espace-faible`, `padelbook-budget-estime`).
+- Déclenchement en direct lors des soutenances via `bash scripts/demo-alarme.sh nginx` et `bash scripts/demo-alarme.sh cpu` (`reset` pour rétablir).
+- Audit automatisé Boto3 : `python scripts/padelbook_ops.py audit`.
