@@ -26,7 +26,7 @@
 
 **PadelBook** est une plateforme web permettant de **réserver un terrain de padel**, de **trouver des partenaires de jeu** et de **suivre sa progression**, déployée sur une **infrastructure AWS 3-tiers résiliente** entièrement décrite en code.
 
-Le projet couvre l'ensemble de la chaîne : conception et développement de l'application, puis déploiement, supervision, tests de panne et exploitation sur **AWS Academy Learner Lab**. Il a été réalisé dans le cadre du projet **ING-4-CIM** (TEK-UP University).
+Le projet couvre l'ensemble de la chaîne : conception et développement de l'application, puis déploiement, supervision, tests de panne et exploitation sur **AWS Academy Learner Lab**.
 
 ### Ce qui le distingue
 
