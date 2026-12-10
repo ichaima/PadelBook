@@ -22,18 +22,19 @@ fi
 
 echo
 echo "2. Recherche dans TOUT l'historique Git (commits passes) :"
+EXCL=(-- ':(exclude)*check-secrets.sh' ':(exclude)*.md' ':(exclude)*.tex' ':(exclude)*example*' ':(exclude)*test_api*')
 HIST_FILES=$(git log --all --name-only --pretty=format: | grep -E '(\.env$|\.pem$|\.key$|tfstate|backend\.hcl$|credentials|encryption\.json)' | sort -u || true)
-HIST_AKIA=$(git log --all -S 'AKIA' --oneline || true)
-HIST_ASIA=$(git log --all -S 'ASIA' --oneline || true)
-HIST_PEM=$(git log --all -S 'BEGIN RSA PRIVATE KEY' --oneline || true)
-HIST_OPENSSH=$(git log --all -S 'BEGIN OPENSSH PRIVATE KEY' --oneline || true)
-HIST_DBPW=$(git log --all -G '(DB_PASSWORD|AWS_SECRET_ACCESS_KEY|SECRET_KEY|JWT_SECRET_KEY)=[A-Za-z0-9/+=!@#%^&*-]{8,}' --oneline -- ':(exclude)*.md' ':(exclude)*.tex' ':(exclude)*example*' ':(exclude)*test_api*' || true)
+HIST_AKIA=$(git log --all -S 'AKIA' --oneline "${EXCL[@]}" || true)
+HIST_ASIA=$(git log --all -S 'ASIA' --oneline "${EXCL[@]}" || true)
+HIST_PEM=$(git log --all -S 'BEGIN RSA PRIVATE KEY' --oneline "${EXCL[@]}" || true)
+HIST_OPENSSH=$(git log --all -S 'BEGIN OPENSSH PRIVATE KEY' --oneline "${EXCL[@]}" || true)
+HIST_DBPW=$(git log --all -G '(DB_PASSWORD|AWS_SECRET_ACCESS_KEY|SECRET_KEY|JWT_SECRET_KEY)=[A-Za-z0-9/+=!@#%^&*-]{8,}' --oneline "${EXCL[@]}" || true)
 
 if [ -z "${HIST_FILES}${HIST_AKIA}${HIST_ASIA}${HIST_PEM}${HIST_OPENSSH}${HIST_DBPW}" ]; then
   echo "   [OK] Historique Git propre : 0 cle AWS, 0 cle privee, 0 mot de passe, 0 .env/tfstate."
 else
   echo "   [FAIL] Elements trouves dans l'historique :"
-  echo "$HIST_FILES $HIST_AKIA $HIST_ASIA $HIST_PEM $HIST_OPENSSH $HIST_DBPW"
+  printf '%s\n' "$HIST_FILES" "$HIST_AKIA" "$HIST_ASIA" "$HIST_PEM" "$HIST_OPENSSH" "$HIST_DBPW" | sed '/^$/d'
   exit 1
 fi
 

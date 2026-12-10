@@ -53,7 +53,7 @@ resource "aws_launch_template" "app" {
   }
 
   credit_specification {
-    cpu_credits = "standard"
+    cpu_credits = "unlimited"
   }
 
   metadata_options {

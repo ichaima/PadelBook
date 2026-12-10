@@ -63,3 +63,5 @@ Chaque `apply.sh` et `destroy.sh` ajoute une ligne ici automatiquement.
 2026-12-06T02:41:22Z | deploy | 646 s | 2 instances
 2026-12-06T03:03:45Z | snapshot | padelbook-manuel-20261206-0400
 2026-12-06T03:07:40Z | destroy | 421 s
+2026-12-09T23:52:42Z | apply | 987 s | multi_az=true | snap=none
+2026-12-10T01:02:03Z | deploy | 1330 s | 2 instances
