@@ -65,3 +65,10 @@ Chaque `apply.sh` et `destroy.sh` ajoute une ligne ici automatiquement.
 2026-12-06T03:07:40Z | destroy | 421 s
 2026-12-09T23:52:42Z | apply | 987 s | multi_az=true | snap=none
 2026-12-10T01:02:03Z | deploy | 1330 s | 2 instances
+2026-12-10T01:22:47Z | snapshot | padelbook-manuel-20261210-0219
+2026-12-10T01:26:44Z | destroy | 425 s
+2026-12-10T11:41:32Z | apply | 969 s | multi_az=true | snap=none
+2026-12-10T12:43:45Z | apply | 41 s | multi_az=true | snap=none
+2026-12-10T12:52:38Z | deploy | 436 s | 2 instances
+2026-12-10T13:53:50Z | snapshot | padelbook-manuel-20261210-1450
+2026-12-10T14:00:40Z | destroy | 597 s

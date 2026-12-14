@@ -37,6 +37,7 @@ def session_clients(region=REGION):
         "s3": sess.client("s3"),
         "cw": sess.client("cloudwatch"),
         "logs": sess.client("logs"),
+        "sns": sess.client("sns"),
     }
 
 
@@ -141,9 +142,16 @@ def run_audit(c):
     except ClientError as exc:
         check(f"Bucket S3 {bucket} conforme", False, str(exc))
 
-    # 6. Alarmes & journaux CloudWatch
+    # 6. Alarmes, notifications SNS e-mail & journaux CloudWatch
     alarms = c["cw"].describe_alarms(AlarmNamePrefix="padelbook-")["MetricAlarms"]
-    check("Alarmes CloudWatch configurees (>= 5)", len(alarms) >= 5, f"{len(alarms)} alarmes trouvees")
+    check("Alarmes CloudWatch configurees (>= 6)", len(alarms) >= 6, f"{len(alarms)} alarmes trouvees")
+    topics = [t["TopicArn"] for t in c["sns"].list_topics()["Topics"] if t["TopicArn"].endswith(":padelbook-alertes")]
+    if topics:
+        subs = c["sns"].list_subscriptions_by_topic(TopicArn=topics[0])["Subscriptions"]
+        confirmed = [s for s in subs if s.get("Protocol") == "email" and s.get("SubscriptionArn", "").startswith("arn:")]
+        check("Notification e-mail SNS confirmee", bool(confirmed), confirmed[0]["Endpoint"] if confirmed else "en attente de confirmation mail", warn=True)
+    else:
+        check("Topic SNS padelbook-alertes present", False, "non trouve", warn=True)
     log_groups = {g["logGroupName"] for g in c["logs"].describe_log_groups(logGroupNamePrefix="/padelbook/")["logGroups"]}
     expected_logs = {"/padelbook/nginx", "/padelbook/api", "/padelbook/system"}
     check("Journaux applicatifs et systeme centralises", expected_logs.issubset(log_groups), ", ".join(sorted(log_groups)))

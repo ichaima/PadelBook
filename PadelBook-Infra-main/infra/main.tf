@@ -111,4 +111,5 @@ module "supervision" {
   nat_asg_name     = module.reseau.nat_asg_name
   db_identifier    = module.donnees.db_identifier
   budget_alarm_usd = var.budget_alarm_usd
+  alert_email      = var.alert_email
 }

@@ -38,8 +38,9 @@ Toutes les ouvertures superflues (notamment `egress 0.0.0.0/0 all traffic` sur l
 - **Transport chiffré et droits stricts** : écrits dans `s3://padelbook-app-<compte>/secrets/db.env` (chiffrement SSE-AES256, `BlockPublicAccess` à 4× `true`), récupérés au boot via `LabInstanceProfile` sous `set +x` (masqué des journaux console) et stockés en `/etc/padelbook/db.env` (`chmod 600`).
 - **IMDSv2 obligatoire** (`http_tokens = "required"`) sur App ASG, NAT ASG et Bastion ; aucune clé `.pem` sur le Bastion grâce au SSH Agent Forwarding (`ssh -A`).
 
-## 4. Supervision & Alarmes déclenchables (5 alarmes CloudWatch)
+## 4. Supervision, Alarmes déclenchables & Notifications E-mail SNS (6 alarmes CloudWatch)
 
-- Dashboard `padelbook` (6 graphes) + 5 alarmes (`padelbook-cibles-non-saines`, `padelbook-cpu-eleve`, `padelbook-nat-cpu-eleve`, `padelbook-base-espace-faible`, `padelbook-budget-estime`).
-- Déclenchement en direct lors des soutenances via `bash scripts/demo-alarme.sh nginx` et `bash scripts/demo-alarme.sh cpu` (`reset` pour rétablir).
+- Dashboard `padelbook` (6 graphes) + 6 alarmes (`padelbook-cibles-non-saines`, `padelbook-cpu-eleve`, `padelbook-nat-cpu-eleve`, `padelbook-base-espace-faible`, `padelbook-budget-estime`, `padelbook-erreurs-5xx`).
+- Topic **Amazon SNS** `padelbook-alertes` avec abonnement e-mail configuré (`var.alert_email`) relié aux alarmes CloudWatch, aux notifications ASG (`EC2_INSTANCE_TERMINATE` / `EC2_INSTANCE_LAUNCH`) et aux événements RDS (`aws_db_event_subscription`).
+- Déclenchement en direct lors des soutenances via `bash scripts/demo-alarme.sh nginx`, `bash scripts/demo-alarme.sh cpu` (`reset` pour rétablir) et `bash scripts/test-panne-bdd.sh panne`.
 - Audit automatisé Boto3 : `python scripts/padelbook_ops.py audit`.

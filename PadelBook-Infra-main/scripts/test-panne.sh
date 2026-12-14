@@ -28,6 +28,8 @@ while true; do
     echo
     echo "Remplacement termine en $(( T / 60 )) min $(( T % 60 )) s (objectif : moins de 8 min)."
     echo "$(date -u +%FT%TZ) | panne | instance $ID | remplacee en ${T} s" >> ../docs/journal-pannes.md
+    SNS_ARN=$(terraform output -raw sns_topic_arn 2>/dev/null | tr -d '\r' || true)
+    [ -n "$SNS_ARN" ] && echo "Notifications e-mail ASG (TERMINATE/LAUNCH) envoyees sur SNS : $SNS_ARN"
     break
   fi
   [ "$T" -gt 900 ] && { echo "Plus de 15 minutes : voir le guide."; exit 1; }

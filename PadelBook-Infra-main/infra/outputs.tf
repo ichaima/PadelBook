@@ -37,3 +37,7 @@ output "bucket_name" {
 output "cloudwatch_dashboard_name" {
   value = "padelbook"
 }
+
+output "sns_topic_arn" {
+  value = module.supervision.sns_topic_arn
+}

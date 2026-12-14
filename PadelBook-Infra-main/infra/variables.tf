@@ -62,3 +62,9 @@ variable "budget_alarm_usd" {
   type        = number
   default     = 25
 }
+
+variable "alert_email" {
+  description = "Adresse e-mail abonnee aux alertes SNS (CloudWatch, ASG HA, pannes RDS)."
+  type        = string
+  default     = "contact.baraketchaima@gmail.com"
+}

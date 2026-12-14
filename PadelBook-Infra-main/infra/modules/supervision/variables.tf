@@ -21,3 +21,9 @@ variable "budget_alarm_usd" {
   type        = number
   default     = 25
 }
+
+variable "alert_email" {
+  description = "Adresse e-mail pour les notifications SNS (laisser vide pour desactiver)."
+  type        = string
+  default     = ""
+}
